@@ -1,0 +1,416 @@
+"use client";
+import { motion, AnimatePresence } from "framer-motion";
+import { useState, useEffect } from "react";
+import { 
+  MapPin, ArrowRight, CalendarHeart, Phone, Clock, 
+  MessageCircle, Smile, Star, Quote, Send,
+  ChevronDown, Check 
+} from "lucide-react";
+
+const DEFAULT_REVIEWS = [
+  { id: "1", name: "Tuğba İncesoy", comment: "Burak hoca işinin ehli ve çok anlayışlı bir doktor, sıkıntılı dişleri ve süreçleri kolaylıkla atlatmamıza yardımcı oluyor iyi ki böyle güvenilir bir diş hekimi nizipte var .", rating: "5" },
+  { id: "2", name: "Ayse Göbelek", comment: "6 yaşında kızımın dişlerini yaptırdık. Sedasyon yöntemi uyutup 3dolgu 3 kanal tedavisi yaptılar. Çok memnun kaldık", rating: "5" },
+  { id: "3", name: "Sultan Sarı", comment: "İlginiz emeğiniz için tesekkür ederim.5yaşındaki kızıma sedasyon yöntemi ile 8kanal tedavisi yapıldı .memnun kaldık tavsiye ederim", rating: "5" },
+  { id: "4", name: "Müslüm Bozkurt", comment: "İşinin ehli bir diş hekimi", rating: "5" }
+];
+
+export default function Home() {
+  const [apiReviews, setApiReviews] = useState<any[]>([]);
+  const [currentReview, setCurrentReview] = useState(0);
+  const [isFormSubmitted, setIsFormSubmitted] = useState(false);
+  const [rating, setRating] = useState(5);
+  const [reviewerName, setReviewerName] = useState("");
+  const [reviewText, setReviewText] = useState("");
+
+  
+  useEffect(() => {
+    fetch('/api/reviews')
+      .then(res => res.json())
+      .then(data => {
+        if (Array.isArray(data)) {
+          
+          setApiReviews(data);
+        }
+      })
+      .catch(err => console.error("Yorumlar çekilirken hata:", err));
+  }, []);
+
+  const ALL_REVIEWS = [...DEFAULT_REVIEWS, ...apiReviews];
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setCurrentReview((prev) => (prev + 1) % ALL_REVIEWS.length);
+    }, 5000);
+    return () => clearInterval(timer);
+  }, [ALL_REVIEWS.length]);
+
+  const handleReviewSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    
+    try {
+      
+      const res = await fetch('/api/reviews', {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: reviewerName,
+          comment: reviewText,
+          rating: rating.toString()
+        })
+      });
+
+      if (res.ok) {
+        
+        setIsFormSubmitted(true);
+        setReviewerName("");
+        setReviewText("");
+        setTimeout(() => setIsFormSubmitted(false), 4000);
+      }
+    } catch (error) {
+      console.error("Yorum gönderilirken hata oluştu", error);
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-[#FAFAFC] flex flex-col relative font-sans">
+      
+      
+      <div className="fixed inset-0 z-0 pointer-events-none overflow-hidden">
+        <div 
+          className="absolute inset-0 bg-cover bg-center bg-no-repeat opacity-[0.25] translate-y-24"
+          style={{ backgroundImage: "url('/gulus.png')" }} 
+        ></div>
+        <div className="absolute inset-0 bg-gradient-to-b from-[#FAFAFC]/30 via-[#FAFAFC]/60 to-[#FAFAFC]"></div>
+      </div>
+      
+
+      
+      <a href="https://wa.me/905524139013" target="_blank" rel="noopener noreferrer" className="fixed bottom-6 right-6 z-50 bg-[#25D366] text-white p-4 rounded-full shadow-2xl hover:scale-110 transition-transform flex items-center justify-center group">
+        <span className="absolute w-full h-full rounded-full bg-[#25D366] opacity-50 animate-ping"></span>
+        <MessageCircle size={28} className="relative z-10" />
+      </a>
+
+      <div className="relative z-10 flex flex-col min-h-screen">
+        
+        
+        <nav className="w-full max-w-7xl mx-auto p-6 flex justify-between items-center">
+          <h1 className="text-xl font-bold tracking-tight text-slate-800">
+            Dt. Burak <span className="font-light text-teal-600">Bozkurt</span>
+          </h1>
+          <div className="flex items-center gap-6">
+            <a 
+              href="https://www.google.com/maps/search/?api=1&query=Fatih+Sultan,+Yaprak+Sk.+No:1/A,+27700+Nizip/Gaziantep" 
+              target="_blank" 
+              rel="noopener noreferrer"
+              className="hidden md:flex items-center gap-2 text-sm text-slate-500 font-medium hover:text-teal-600 transition-colors cursor-pointer"
+            >
+              <MapPin size={16} className="text-teal-500" /> Nizip, Gaziantep
+            </a>
+            <button 
+              onClick={() => document.getElementById('iletisim')?.scrollIntoView({ behavior: 'smooth' })}
+              className="relative overflow-hidden group flex items-center gap-2 bg-slate-100 text-slate-800 px-6 py-2.5 rounded-full font-semibold text-sm transition-all duration-300 hover:shadow-lg hover:shadow-teal-500/30"
+            >
+              <span className="absolute inset-0 bg-teal-600 translate-y-full group-hover:translate-y-0 transition-transform duration-300 ease-in-out"></span>
+              <span className="relative z-10 flex items-center gap-2 group-hover:text-white transition-colors duration-300">
+                İletişim
+                <ChevronDown size={16} className="group-hover:animate-bounce" />
+              </span>
+            </button>
+          </div>
+        </nav>
+
+        
+        <main className="flex-1 flex flex-col items-center justify-center px-6 py-16 min-h-[85vh]">
+          <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, ease: "easeOut" }} className="text-center max-w-3xl">
+            <span className="inline-block py-1.5 px-4 rounded-full bg-teal-50 text-teal-700 text-xs font-bold tracking-widest mb-6 border border-teal-100">NİZİP'TE MODERN DİŞ TEDAVİSİ</span>
+            <h2 className="text-4xl md:text-6xl font-bold text-slate-900 leading-[1.15] mb-6">
+              Gülümsemenizi <br className="md:hidden" /><span className="text-teal-600 font-serif italic font-medium">güvenle</span> yenileyin.
+            </h2>
+          </motion.div>
+          <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.15, ease: "easeOut" }} className="text-center">
+            <p className="text-base md:text-lg text-slate-600 font-medium mb-10 max-w-xl mx-auto leading-relaxed">Dişçi koltuğu stresini geride bırakın. Modern teknoloji, şeffaf süreç ve ağrısız tedavi yöntemleriyle yanınızdayız.</p>
+          </motion.div>
+          
+          <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.3 }} className="flex flex-col sm:flex-row gap-4 w-full sm:w-auto">
+            <a
+              href="https://wa.me/905524139013?text=Merhaba,%20web%20sitenizden%20ulaşıyorum.%20Müsait%20bir%20zamanınız%20için%20muayene%20randevusu%20oluşturmak%20istiyorum."
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center justify-center gap-2 bg-slate-900 text-white px-8 py-3.5 rounded-xl font-medium text-sm hover:bg-slate-800 transition-all shadow-md hover:shadow-lg hover:-translate-y-0.5"
+            >
+              <CalendarHeart size={18} />
+              Randevu Planla
+            </a>
+
+            <a 
+              href="#tedaviler"
+              className="flex items-center justify-center gap-2 bg-white/80 backdrop-blur-sm border border-slate-200 text-slate-700 px-8 py-3.5 rounded-xl font-medium text-sm hover:bg-white hover:border-slate-300 transition-all"
+            >
+              Tedavileri İncele<ArrowRight size={18} className="text-slate-400" />
+            </a>
+          </motion.div>
+
+          <motion.div 
+            initial={{ opacity: 0, scale: 0.9 }} 
+            animate={{ opacity: 1, scale: 1 }} 
+            transition={{ duration: 0.6, delay: 0.5, ease: "easeOut" }}
+            className="mt-14 flex items-center gap-4 bg-white/70 backdrop-blur-md px-6 py-3 rounded-2xl border border-teal-100 shadow-sm"
+          >
+            <div className="w-12 h-12 bg-teal-50 text-teal-600 rounded-full flex items-center justify-center font-bold text-xl border border-teal-100/50">
+              10+
+            </div>
+            <div className="text-left">
+              <p className="text-slate-900 font-bold leading-tight">Yıllık</p>
+              <p className="text-slate-500 text-sm font-medium">Tecrübe</p>
+            </div>
+          </motion.div>
+        </main>
+
+        
+        <section id="tedaviler" className="py-24 px-6 scroll-mt-8 border-t border-slate-200">
+          <div className="max-w-7xl mx-auto">
+            <div className="text-center mb-16">
+              <h3 className="text-3xl font-bold text-slate-900 mb-4">Uzmanlık Alanlarımız</h3>
+              <p className="text-slate-600 font-medium">Size en uygun tedaviyi belirlemek için detaylı muayene ile başlıyoruz.</p>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+              <motion.div whileInView={{ opacity: 1, y: 0 }} initial={{ opacity: 0, y: 20 }} viewport={{ once: true }} className="p-8 rounded-2xl bg-white/90 backdrop-blur-sm border border-slate-100 shadow-sm hover:shadow-xl hover:border-teal-200 transition-all group">
+                <h4 className="text-xl font-bold text-slate-900 mb-3">İmplant Tedavisi</h4><p className="text-slate-500 text-sm leading-relaxed">Eksik dişlerinizi, doğal diş kökü formundaki yapay vidalarla ömür boyu kalıcı ve güvenli bir şekilde tamamlıyoruz.</p>
+              </motion.div>
+              <motion.div whileInView={{ opacity: 1, y: 0 }} initial={{ opacity: 0, y: 20 }} viewport={{ once: true }} transition={{ delay: 0.1 }} className="p-8 rounded-2xl bg-white/90 backdrop-blur-sm border border-slate-100 shadow-sm hover:shadow-xl hover:border-teal-200 transition-all group">
+                <h4 className="text-xl font-bold text-slate-900 mb-3">Gülüş Tasarımı</h4><p className="text-slate-500 text-sm leading-relaxed">Yüz hatlarınıza en uygun, estetik ve doğal gülüşü size özel olarak planlayarak hayata geçiriyoruz.</p>
+              </motion.div>
+              <motion.div whileInView={{ opacity: 1, y: 0 }} initial={{ opacity: 0, y: 20 }} viewport={{ once: true }} transition={{ delay: 0.2 }} className="p-8 rounded-2xl bg-white/90 backdrop-blur-sm border border-slate-100 shadow-sm hover:shadow-xl hover:border-teal-200 transition-all group">
+                <h4 className="text-xl font-bold text-slate-900 mb-3">Zirkonyum Kaplama</h4><p className="text-slate-500 text-sm leading-relaxed">Metal içermeyen, doğal dişe en yakın görünüme sahip estetik kaplamalarla sağlam ve güzel dişler sunuyoruz.</p>
+              </motion.div>
+              <motion.div whileInView={{ opacity: 1, y: 0 }} initial={{ opacity: 0, y: 20 }} viewport={{ once: true }} transition={{ delay: 0.3 }} className="p-8 rounded-2xl bg-white/90 backdrop-blur-sm border border-slate-100 shadow-sm hover:shadow-xl hover:border-teal-200 transition-all group">
+                <h4 className="text-xl font-bold text-slate-900 mb-3">Diş Beyazlatma</h4><p className="text-slate-500 text-sm leading-relaxed">Güvenli yöntemlerle dişlerinizdeki renklenmeleri giderip, kısa sürede bembeyaz dişlere kavuşmanızı sağlıyoruz.</p>
+              </motion.div>
+              <motion.div whileInView={{ opacity: 1, y: 0 }} initial={{ opacity: 0, y: 20 }} viewport={{ once: true }} transition={{ delay: 0.4 }} className="p-8 rounded-2xl bg-white/90 backdrop-blur-sm border border-slate-100 shadow-sm hover:shadow-xl hover:border-teal-200 transition-all group">
+                <h4 className="text-xl font-bold text-slate-900 mb-3">Kanal Tedavisi</h4><p className="text-slate-500 text-sm leading-relaxed">Ağrıyan, çürümüş veya enfekte olmuş dişlerinizi çekmek yerine, iç kısmını temizleyerek sağlığına kavuşturuyoruz.</p>
+              </motion.div>
+              <motion.div whileInView={{ opacity: 1, y: 0 }} initial={{ opacity: 0, y: 20 }} viewport={{ once: true }} transition={{ delay: 0.5 }} className="p-8 rounded-2xl bg-white/90 backdrop-blur-sm border border-slate-100 shadow-sm hover:shadow-xl hover:border-teal-200 transition-all group">
+                <h4 className="text-xl font-bold text-slate-900 mb-3">Yaprak Porselen</h4><p className="text-slate-500 text-sm leading-relaxed">Dişlerin sadece ön yüzeyine yapıştırılan incecik estetik porselen yapraklarla şekil ve renk kusurlarını tamamen gizliyoruz.</p>
+              </motion.div>
+            </div>
+          </div>
+        </section>
+
+        
+        <section className="py-24 bg-slate-900 text-white px-6 border-t border-slate-800">
+          <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+            <div>
+              <div className="flex items-center gap-3 mb-6">
+                <Star className="text-yellow-400 fill-yellow-400" size={24} />
+                <h3 className="text-3xl font-bold">Hastalarımız Ne Diyor?</h3>
+              </div>
+              <p className="text-slate-400 mb-12">Yüzlerce mutlu gülüşün arkasındaki gerçek Google deneyimleri.</p>
+              
+              <div className="relative h-[280px]">
+                {ALL_REVIEWS.length > 0 && (
+                  <AnimatePresence mode="wait">
+                    <motion.div
+                      key={currentReview}
+                      initial={{ opacity: 0, x: -20 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      exit={{ opacity: 0, x: 20 }}
+                      transition={{ duration: 0.5 }}
+                      className="absolute inset-0 bg-slate-800/50 p-8 rounded-3xl border border-slate-700/50 shadow-inner flex flex-col"
+                    >
+                      <Quote size={32} className="text-teal-600/50 mb-6" />
+                      <p className="text-lg leading-relaxed font-medium mb-8 text-slate-100 line-clamp-4">"{ALL_REVIEWS[currentReview]?.comment}"</p>
+                      <div className="flex items-center justify-between gap-4 mt-auto">
+                        <div className="flex items-center gap-3">
+                           <img src="https://api.iconify.design/logos:google-icon.svg" alt="Google" className="w-5 h-5" />
+                           <div>
+                              <p className="font-bold text-teal-400 leading-tight">{ALL_REVIEWS[currentReview]?.name}</p>
+                              <div className="flex items-center gap-1.5 text-slate-500 text-[11px] font-medium tracking-wide mt-0.5">
+                                  <Check size={12} className="text-teal-500" />
+                                  <span>Google'da Doğrulandı</span>
+                              </div>
+                           </div>
+                        </div>
+                        <div className="flex gap-1 shrink-0">
+                          {[...Array(Number(ALL_REVIEWS[currentReview]?.rating) || 5)].map((_, i) => (
+                            <Star key={i} size={16} className="text-yellow-400 fill-yellow-400" />
+                          ))}
+                        </div>
+                      </div>
+                    </motion.div>
+                  </AnimatePresence>
+                )}
+              </div>
+              
+              <div className="flex gap-2 mt-8 justify-center lg:justify-start">
+                {ALL_REVIEWS.map((_, idx) => (
+                  <button 
+                    key={idx} 
+                    onClick={() => setCurrentReview(idx)}
+                    className={`h-2 rounded-full transition-all duration-300 ${currentReview === idx ? 'w-8 bg-teal-500' : 'w-2 bg-slate-700 hover:bg-slate-500'}`}
+                  />
+                ))}
+              </div>
+            </div>
+
+            <div className="bg-slate-800 p-8 rounded-3xl border border-slate-700 shadow-2xl">
+              <h4 className="text-xl font-bold mb-6">Deneyiminizi Paylaşın</h4>
+              {isFormSubmitted ? (
+                <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} className="bg-teal-500/20 border border-teal-500 text-teal-300 p-6 rounded-2xl text-center">
+                  <Smile size={48} className="mx-auto mb-4 opacity-80" />
+                  <p className="font-bold">Yorumunuz için teşekkürler!</p>
+                  <p className="text-sm mt-2 opacity-80">İncelemeden sonra sitede yayınlanacaktır.</p>
+                </motion.div>
+              ) : (
+                <form onSubmit={handleReviewSubmit} className="space-y-5">
+                  <div>
+                    <label className="block text-sm font-medium text-slate-400 mb-2">Puanınız</label>
+                    <div className="flex gap-2">
+                      {[1, 2, 3, 4, 5].map((star) => (
+                        <button type="button" key={star} onClick={() => setRating(star)} className="focus:outline-none">
+                          <Star size={28} className={`transition-colors ${rating >= star ? 'text-yellow-400 fill-yellow-400' : 'text-slate-600'}`} />
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-slate-400 mb-2">Adınız Soyadınız</label>
+                    <input 
+                      type="text" 
+                      required 
+                      value={reviewerName}
+                      onChange={(e) => setReviewerName(e.target.value)}
+                      className="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-teal-500 focus:ring-1 focus:ring-teal-500 transition-all" 
+                      placeholder="Örn: Mert K." 
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-slate-400 mb-2">Yorumunuz</label>
+                    <textarea 
+                      required 
+                      rows={3} 
+                      value={reviewText}
+                      onChange={(e) => setReviewText(e.target.value)}
+                      className="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-teal-500 focus:ring-1 focus:ring-teal-500 transition-all resize-none" 
+                      placeholder="Tedavi süreciniz nasıldı?"
+                    ></textarea>
+                  </div>
+                  <button type="submit" className="w-full bg-teal-600 hover:bg-teal-500 text-white font-bold py-3.5 rounded-xl flex items-center justify-center gap-2 transition-colors">
+                    <Send size={18} /> Yorumu Gönder
+                  </button>
+                </form>
+              )}
+            </div>
+          </div>
+        </section>
+
+        
+        <section className="py-24 px-6 relative z-10 border-t border-slate-100 bg-[#FAFAFC]">
+          <div className="max-w-4xl mx-auto">
+            <div className="text-center mb-16">
+              <h3 className="text-3xl md:text-4xl font-bold text-slate-900 mb-4">Sıkça Sorulan Sorular</h3>
+              <p className="text-slate-600 font-medium">Tedavilerimiz hakkında aklınıza takılan tüm detaylar.</p>
+            </div>
+
+            <div className="space-y-4">
+              {[
+                {
+                  q: "Kanal tedavisi ağrılı bir işlem midir?",
+                  a: "Hayır. Modern lokal anestezi teknikleri sayesinde kanal tedavisi sırasında hiçbir ağrı hissetmezsiniz. İşlem sonrası oluşabilecek hafif hassasiyetler ise standart ağrı kesicilerle kolayca kontrol altına alınır."
+                },
+                {
+                  q: "Diş beyazlatma (Bleaching) diş mineme zarar verir mi?",
+                  a: "Hekim kontrolünde profesyonel ürünlerle yapılan diş beyazlatma işlemleri diş minesine kesinlikle zarar vermez. Sadece işlem sonrasında geçici bir hassasiyet yaşanabilir, bu da birkaç gün içinde tamamen geçer."
+                },
+                {
+                  q: "İmplant tedavisi ne kadar sürer?",
+                  a: "İmplantın çene kemiğine yerleştirilmesi genellikle tek diş için 15-20 dakika sürer. Ancak implantın kemikle tamamen kaynaşması (osteointegrasyon) için duruma göre 2 ile 3 ay arasında bir bekleme süresi gerekir."
+                },
+                {
+                  q: "Zirkonyum ile klasik porselen kaplama arasındaki fark nedir?",
+                  a: "Klasik porselenlerin alt yapısında metal bulunur, bu da diş etinde morarma ve yapay bir görüntü yaratabilir. Zirkonyum ise ışık geçirgenliğine sahip, biyolojik olarak insan vücuduyla tam uyumlu, %100 doğal görünümlü premium bir malzemedir."
+                },
+                {
+                  q: "Diş taşı temizliği dişi çizer mi?",
+                  a: "Kesinlikle çizmez. Diş taşı temizliği işlemi minesi üzerinde yapılmaz; ultrasonik cihazlarla diş yüzeyine tutunan zararlı tartarlar titreşim yoluyla uzaklaştırılır. Diş sağlığı için her 6 ayda bir yapılması önerilir."
+                },
+                {
+                  q: "Gülüş tasarımı süreci nasıl ilerliyor?",
+                  a: "Öncelikle ağız içi ölçüleriniz ve fotoğraflarınız alınır. Dijital ortamda yüz hatlarınıza en uygun gülüş tasarlanır. Siz onayladıktan sonra (gerekiyorsa lamine veya zirkonyum ile) yeni gülüşünüz hayata geçirilir."
+                }
+              ].map((faq, index) => (
+                <FaqItem key={index} question={faq.q} answer={faq.a} />
+              ))}
+            </div>
+          </div>
+        </section>
+
+        
+        <section id="iletisim" className="py-24 bg-white/70 backdrop-blur-md px-6 scroll-mt-8 border-t border-slate-200">
+          <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+            <div>
+              <h3 className="text-3xl font-bold text-slate-900 mb-6">Bize Ulaşın</h3>
+              <p className="text-slate-500 mb-10">Randevu oluşturmak veya tedaviler hakkında bilgi almak için bizimle iletişime geçmekten çekinmeyin.</p>
+              <div className="space-y-4">
+                <a href="tel:+905524139013" className="flex items-start gap-4 group hover:bg-white p-4 -ml-4 rounded-2xl transition-all cursor-pointer border border-transparent hover:border-slate-100 hover:shadow-sm">
+                  <div className="w-12 h-12 bg-white shadow-sm group-hover:shadow-md rounded-full flex items-center justify-center text-teal-600 shrink-0 transition-transform group-hover:scale-110 group-hover:bg-teal-50"><Phone size={20} /></div>
+                  <div><h5 className="font-bold text-slate-900 group-hover:text-teal-700 transition-colors">Telefon / WhatsApp</h5><p className="text-slate-500 mt-1">+90 552 413 90 13</p></div>
+                </a>
+                <a href="https://www.google.com/maps/search/?api=1&query=Fatih+Sultan,+Yaprak+Sk.+No:1/A,+27700+Nizip/Gaziantep" target="_blank" rel="noopener noreferrer" className="flex items-start gap-4 group hover:bg-white p-4 -ml-4 rounded-2xl transition-all cursor-pointer border border-transparent hover:border-slate-100 hover:shadow-sm">
+                  <div className="w-12 h-12 bg-white shadow-sm group-hover:shadow-md rounded-full flex items-center justify-center text-teal-600 shrink-0 transition-transform group-hover:scale-110 group-hover:bg-teal-50"><MapPin size={20} /></div>
+                  <div><h5 className="font-bold text-slate-900 group-hover:text-teal-700 transition-colors">Klinik Adresi <span className="text-xs font-normal bg-teal-100 text-teal-800 py-0.5 px-2 rounded-full ml-2">Yol Tarifi Al</span></h5><p className="text-slate-500 mt-1">Fatih Sultan, Yaprak Sk. No:1/A, 27700 Nizip/Gaziantep</p></div>
+                </a>
+                <div className="flex items-start gap-4 p-4 -ml-4">
+                  <div className="w-12 h-12 bg-white shadow-sm rounded-full flex items-center justify-center text-teal-600 shrink-0"><Clock size={20} /></div>
+                  <div><h5 className="font-bold text-slate-900">Çalışma Saatleri</h5><p className="text-slate-500 mt-1">Pzt - Cmt: 09:00 - 18:00</p></div>
+                </div>
+              </div>
+            </div>
+            <div className="h-[400px] bg-slate-200 rounded-3xl border-4 border-white shadow-xl overflow-hidden relative group">
+              <a href="https://www.google.com/maps/search/?api=1&query=Fatih+Sultan,+Yaprak+Sk.+No:1/A,+27700+Nizip/Gaziantep" target="_blank" rel="noopener noreferrer" className="absolute inset-0 z-10 flex items-center justify-center bg-slate-900/0 hover:bg-slate-900/20 transition-all duration-300 cursor-pointer">
+                <div className="opacity-0 group-hover:opacity-100 bg-white text-slate-900 font-bold px-6 py-3 rounded-full shadow-2xl flex items-center gap-2 transform translate-y-4 group-hover:translate-y-0 transition-all duration-300">
+                  <MapPin size={18} className="text-teal-600" /> Harita Uygulamasında Aç
+                </div>
+              </a>
+              <iframe width="100%" height="100%" frameBorder="0" scrolling="no" marginHeight={0} marginWidth={0} src="https://maps.google.com/maps?width=100%25&amp;height=600&amp;hl=tr&amp;q=Fatih%20Sultan,%20Yaprak%20Sk.%20No:1/A,%2027700%20Nizip/Gaziantep&amp;t=&amp;z=15&amp;ie=UTF8&amp;iwloc=B&amp;output=embed" className="absolute inset-0 grayscale-[10%] contrast-[1.05]"></iframe>
+            </div>
+          </div>
+        </section>
+        
+      </div>
+    </div>
+  );
+}
+
+function FaqItem({ question, answer }: { question: string; answer: string }) {
+  const [isOpen, setIsOpen] = useState(false);
+
+  return (
+    <div className="border border-slate-200 rounded-2xl overflow-hidden bg-white/90 backdrop-blur-sm transition-colors hover:border-teal-300 shadow-sm">
+      <button 
+        onClick={() => setIsOpen(!isOpen)} 
+        className="w-full flex items-center justify-between p-6 text-left focus:outline-none"
+      >
+        <span className="font-bold text-slate-800 pr-4">{question}</span>
+        <ChevronDown 
+          size={20} 
+          className={`text-teal-600 transition-transform duration-300 shrink-0 ${isOpen ? "rotate-180" : ""}`} 
+        />
+      </button>
+      <AnimatePresence>
+        {isOpen && (
+          <motion.div 
+            initial={{ height: 0, opacity: 0 }} 
+            animate={{ height: "auto", opacity: 1 }} 
+            exit={{ height: 0, opacity: 0 }}
+            transition={{ duration: 0.3, ease: "easeInOut" }}
+            className="overflow-hidden"
+          >
+            <div className="p-6 pt-0 text-slate-600 leading-relaxed border-t border-slate-100 mt-2">
+              {answer}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}
