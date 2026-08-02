@@ -23,9 +23,34 @@ export default function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
+  
+  // Google botlarına yedireceğimiz yerel işletme kimliği (Schema Markup)
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Dentist", // Google'a direkt dişçi olduğumuzu söylüyoruz
+    "name": "Dt. Burak Bozkurt - Nizip Diş Kliniği",
+    "image": "https://dtburakbozkurt.com.tr/icon.png",
+    "@id": "https://dtburakbozkurt.com.tr",
+    "url": "https://dtburakbozkurt.com.tr",
+    "telephone": "+905524139013",
+    "address": {
+      "@type": "PostalAddress",
+      "streetAddress": "Fatih Sultan, Yaprak Sk. No:1/A",
+      "addressLocality": "Nizip",
+      "addressRegion": "Gaziantep",
+      "postalCode": "27700",
+      "addressCountry": "TR"
+    }
+  };
+
   return (
     <html lang="tr">
       <body className={`${jakarta.className} bg-[#FDFDFD] text-slate-800 antialiased`}>
+        {/* Kimlik kodunu arkaplana gizlice gömüyoruz, kullanıcı görmez ama Google anında yakalar */}
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        />
         {children}
       </body>
     </html>
