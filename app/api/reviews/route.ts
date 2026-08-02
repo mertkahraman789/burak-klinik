@@ -77,3 +77,26 @@ export async function DELETE(request: Request) {
     return NextResponse.json({ error: 'Silme hatasi' }, { status: 500 });
   }
 }
+
+export async function POST(request: Request) {
+  try {
+    const body = await request.json();
+    
+    // Yorumun Vercel üzerinden MockAPI'ye fırlatılması
+    const res = await fetch(process.env.MOCK_API_URL as string, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      // Güvenlik: Kullanıcı ne gönderirse göndersin, sisteme "onaysız" (false) olarak düşer
+      body: JSON.stringify({ ...body, isApproved: false }),
+    });
+
+    if (!res.ok) throw new Error("MockAPI'ye kaydedilemedi");
+
+    const data = await res.json();
+    return NextResponse.json(data, { status: 201 });
+  } catch (error) {
+    return NextResponse.json({ error: "Sunucu hatası, yorum gönderilemedi" }, { status: 500 });
+  }
+}

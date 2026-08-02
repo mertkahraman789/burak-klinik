@@ -1,13 +1,21 @@
-import type { Metadata } from "next";
-import { Plus_Jakarta_Sans } from "next/font/google";
-import "./globals.css";
+import type { Metadata } from 'next';
+import { Plus_Jakarta_Sans } from 'next/font/google';
+import './globals.css';
 
+const jakarta = Plus_Jakarta_Sans({ subsets: ['latin'] });
 
-const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"] });
-
-export const metadata = {
-  title: 'Dt. Burak Bozkurt | Diş Hekimi, İmplant ve Gülüş Tasarımı',
-  description: 'Diş Hekimi Burak Bozkurt kliniğinde implant, zirkonyum, diş beyazlatma ve kanal tedavisi hizmetleri. Sağlıklı bir gülüş için hemen randevu alın.',
+export const metadata: Metadata = {
+  title: 'Dt. Burak Bozkurt | Nizip Diş Kliniği ve İmplant',
+  description: 'Nizip diş kliniği, implant, zirkonyum ve gülüş tasarımı tedavilerinde uzman kadro. Dt. Burak Bozkurt ile sağlıklı gülüşlere kavuşun. Hemen randevu alın.',
+  keywords: ['nizip diş kliniği', 'nizip diş hekimi', 'nizip implant', 'gaziantep nizip diş', 'burak bozkurt diş', 'nizip zirkonyum'],
+  openGraph: {
+    title: 'Dt. Burak Bozkurt | Nizip Diş Kliniği',
+    description: 'Nizip diş kliniği arayışınızda uzman adres.',
+    url: 'https://dtburakbozkurt.com.tr',
+    siteName: 'Dt. Burak Bozkurt',
+    locale: 'tr_TR',
+    type: 'website',
+  },
 };
 
 export default function RootLayout({
