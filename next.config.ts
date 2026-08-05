@@ -18,7 +18,7 @@ const securityHeaders = [
       "font-src 'self' data:",
       "img-src 'self' data:",
       "connect-src 'self'",
-      "frame-src https://maps.google.com",
+      "frame-src https://www.openstreetmap.org",
       "upgrade-insecure-requests",
     ].join("; "),
   },

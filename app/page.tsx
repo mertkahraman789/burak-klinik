@@ -392,13 +392,25 @@ export default function Home() {
                 </div>
               </div>
             </div>
-            <div className="h-[400px] bg-slate-200 rounded-3xl border-4 border-white shadow-xl overflow-hidden relative group">
-              <a href="https://www.google.com/maps/search/?api=1&query=Fatih+Sultan,+Yaprak+Sk.+No:1/A,+27700+Nizip/Gaziantep" target="_blank" rel="noopener noreferrer" className="absolute inset-0 z-10 flex items-center justify-center bg-slate-900/0 hover:bg-slate-900/20 transition-all duration-300 cursor-pointer">
-                <div className="opacity-0 group-hover:opacity-100 bg-white text-slate-900 font-bold px-6 py-3 rounded-full shadow-2xl flex items-center gap-2 transform translate-y-4 group-hover:translate-y-0 transition-all duration-300">
-                  <MapPin size={18} className="text-teal-600" /> Harita Uygulamasında Aç
-                </div>
+            <div className="relative h-[400px] overflow-hidden rounded-3xl border-4 border-white bg-teal-50 shadow-xl">
+              <iframe
+                title="Diş Hekimi Burak Bozkurt Nizip klinik konumu"
+                loading="lazy"
+                referrerPolicy="strict-origin-when-cross-origin"
+                width="100%"
+                height="100%"
+                src="https://www.openstreetmap.org/export/embed.html?bbox=37.7975%2C37.0058%2C37.8075%2C37.0128&amp;layer=mapnik&amp;marker=37.009347%2C37.802496"
+                className="absolute inset-0 h-full w-full border-0"
+              />
+              <a
+                href="https://www.google.com/maps/dir/?api=1&amp;destination=37.009347%2C37.802496"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Diş Hekimi Burak Bozkurt Kliniği için yol tarifi al"
+                className="absolute bottom-4 right-4 z-10 flex items-center gap-2 rounded-full border border-white/80 bg-white/95 px-5 py-3 font-bold text-slate-900 shadow-xl backdrop-blur-sm transition-all hover:-translate-y-0.5 hover:bg-white hover:shadow-2xl focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-teal-500/30"
+              >
+                <MapPin size={18} className="text-teal-600" /> Yol Tarifi Al
               </a>
-              <iframe title="Diş Hekimi Burak Bozkurt Nizip klinik konumu" loading="lazy" referrerPolicy="no-referrer-when-downgrade" width="100%" height="100%" frameBorder="0" scrolling="no" marginHeight={0} marginWidth={0} src="https://maps.google.com/maps?width=100%25&amp;height=600&amp;hl=tr&amp;q=Fatih%20Sultan,%20Yaprak%20Sk.%20No:1/A,%2027700%20Nizip/Gaziantep&amp;t=&amp;z=15&amp;ie=UTF8&amp;iwloc=B&amp;output=embed" className="absolute inset-0 grayscale-[10%] contrast-[1.05]"></iframe>
             </div>
           </div>
         </section>
