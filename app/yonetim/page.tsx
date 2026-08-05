@@ -1,31 +1,49 @@
 "use client";
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { Star, Check, Trash2, ShieldCheck, ArrowLeft, RefreshCw, Globe } from "lucide-react";
 import Link from "next/link";
+
+type AdminReview = {
+  id: string;
+  name: string;
+  comment: string;
+  rating: string;
+  isApproved: boolean;
+};
+
+function isAdminReview(value: unknown): value is AdminReview {
+  if (!value || typeof value !== "object") return false;
+  const review = value as Record<string, unknown>;
+  return (
+    typeof review.id === "string" &&
+    typeof review.name === "string" &&
+    typeof review.comment === "string" &&
+    typeof review.isApproved === "boolean"
+  );
+}
 
 export default function AdminPanel() {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [password, setPassword] = useState("");
-  const [pendingReviews, setPendingReviews] = useState<any[]>([]);
-  const [approvedReviews, setApprovedReviews] = useState<any[]>([]);
+  const [pendingReviews, setPendingReviews] = useState<AdminReview[]>([]);
+  const [approvedReviews, setApprovedReviews] = useState<AdminReview[]>([]);
   const [loading, setLoading] = useState(false);
 
-  const fetchReviews = async (currentPassword = password) => {
+  const fetchReviews = async () => {
     setLoading(true);
     try {
-      const res = await fetch('/api/reviews', {
-        headers: { 'Authorization': currentPassword }
-      });
+      const res = await fetch('/api/reviews', { cache: 'no-store' });
       
       if (!res.ok) throw new Error("Yetkisiz");
 
       const data = await res.json();
       if (Array.isArray(data)) {
-        setPendingReviews(data.filter((item: any) => item.isApproved === false));
-        setApprovedReviews(data.filter((item: any) => item.isApproved === true));
+        const reviews = data.filter(isAdminReview);
+        setPendingReviews(reviews.filter((item) => item.isApproved === false));
+        setApprovedReviews(reviews.filter((item) => item.isApproved === true));
         setIsAuthenticated(true); 
       }
-    } catch (error) {
+    } catch {
       alert("Hatalı şifre veya bağlantı sorunu!");
       setIsAuthenticated(false);
     } finally {
@@ -33,16 +51,30 @@ export default function AdminPanel() {
     }
   };
 
-  const handleLogin = (e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    fetchReviews(password); 
+    setLoading(true);
+    try {
+      const res = await fetch('/api/reviews', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ password })
+      });
+
+      if (!res.ok) throw new Error("Yetkisiz");
+      setPassword("");
+      await fetchReviews();
+    } catch {
+      alert("Hatalı şifre veya çok fazla giriş denemesi!");
+      setIsAuthenticated(false);
+      setLoading(false);
+    }
   };
 
   const handleApprove = async (id: string) => {
     try {
       await fetch(`/api/reviews?id=${id}`, {
-        method: "PUT",
-        headers: { 'Authorization': password }
+        method: "PUT"
       });
       fetchReviews(); 
     } catch (error) {
@@ -55,8 +87,7 @@ export default function AdminPanel() {
     
     try {
       await fetch(`/api/reviews?id=${id}`, {
-        method: "DELETE",
-        headers: { 'Authorization': password }
+        method: "DELETE"
       });
       fetchReviews(); 
     } catch (error) {
@@ -80,8 +111,8 @@ export default function AdminPanel() {
             className="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-white mb-4 focus:outline-none focus:border-teal-500"
             required
           />
-          <button type="submit" className="w-full bg-teal-600 hover:bg-teal-500 text-white font-bold py-3 rounded-xl transition-colors">
-            Güvenli Giriş Yap
+          <button disabled={loading} type="submit" className="w-full bg-teal-600 hover:bg-teal-500 disabled:opacity-60 text-white font-bold py-3 rounded-xl transition-colors">
+            {loading ? "Kontrol ediliyor..." : "Güvenli Giriş Yap"}
           </button>
         </form>
       </div>
@@ -132,7 +163,7 @@ export default function AdminPanel() {
                             ))}
                           </div>
                         </div>
-                        <p className="text-slate-300 text-sm">"{rev.comment}"</p>
+                        <p className="text-slate-300 text-sm">&ldquo;{rev.comment}&rdquo;</p>
                       </div>
                       <div className="flex items-center gap-2 w-full md:w-auto shrink-0">
                         <button 
@@ -177,7 +208,7 @@ export default function AdminPanel() {
                           </div>
                           <span className="text-[10px] bg-teal-500/20 text-teal-400 px-2 py-0.5 rounded border border-teal-500/30">Yayında</span>
                         </div>
-                        <p className="text-slate-400 text-sm">"{rev.comment}"</p>
+                        <p className="text-slate-400 text-sm">&ldquo;{rev.comment}&rdquo;</p>
                       </div>
                       <div className="flex items-center w-full md:w-auto shrink-0">
                         <button 

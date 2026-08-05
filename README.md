@@ -1,24 +1,98 @@
-# Dental Clinic CMS & Web Platform
+# Dt. Burak Bozkurt — Klinik Web Platformu
 
-Bu proje, bir diş kliniği için özel olarak geliştirilmiş, tam duyarlı (responsive) bir kurumsal web sitesi ve güvenli bir içerik yönetim sistemidir (CMS).
+[![CI](https://github.com/mertkahraman789/burak-klinik/actions/workflows/ci.yml/badge.svg)](https://github.com/mertkahraman789/burak-klinik/actions/workflows/ci.yml)
 
-## 🚀 Canlı Demo
-[Projeyi İncele](https://dtburakbozkurt.com.tr)
+Dt. Burak Bozkurt'un Nizip'teki kliniği için geliştirilen; yerel SEO, hasta geri bildirimleri ve güvenli içerik yönetimi özelliklerine sahip kurumsal web uygulaması.
 
-## 🛠 Kullanılan Teknolojiler
-* **Frontend:** React, Next.js (App Router), Tailwind CSS
-* **Backend:** Next.js API Routes (Serverless)
-* **Veritabanı:** MockAPI (RESTful)
-* **Deployment:** Vercel
+**Canlı site:** [dtburakbozkurt.com.tr](https://dtburakbozkurt.com.tr)
 
-## 📌 Temel Özellikler
-* **Modern Arayüz:** Hastalar için SEO dostu ve mobil uyumlu tasarım.
-* **Yönetim Paneli:** Şifreli giriş ile korunan, müşteri yorumlarının incelenip onaylandığı veya silinebildiği dinamik CMS.
-* **Güvenli Backend:** API isteklerinin dışarıya kapatılıp sadece yetkili (Authorization) kullanıcılara açıldığı Server-Side rendering mimarisi.
+## Öne çıkan özellikler
 
-## ⚙️ Kurulum (Local Development)
-Projeyi kendi bilgisayarınızda çalıştırmak için:
-1. Depoyu klonlayın: `git clone https://github.com/kullanici-adiniz/proje-adi.git`
-2. Bağımlılıkları yükleyin: `npm install`
-3. `.env.local` dosyası oluşturup gerekli API değişkenlerini girin.
-4. Geliştirme sunucusunu başlatın: `npm run dev`
+- Mobil, tablet ve masaüstü uyumlu modern arayüz
+- Nizip odaklı teknik ve yerel SEO altyapısı
+- Otomatik `robots.txt`, XML sitemap ve canonical URL üretimi
+- Schema.org `Dentist` yapılandırılmış verisi
+- Onay akışına sahip hasta geri bildirim sistemi
+- HttpOnly çerez tabanlı yönetim oturumu
+- Giriş ve yorum gönderimlerinde oran sınırlaması
+- Sunucu tarafı veri doğrulama ve bot koruması
+- Content Security Policy ve güvenlik HTTP başlıkları
+- Vercel üzerinde serverless production deployment
+
+## Teknoloji yığını
+
+- [Next.js 16](https://nextjs.org/) — App Router
+- React 19 ve TypeScript
+- Tailwind CSS 4
+- Framer Motion
+- MockAPI — geri bildirim veri deposu
+- Vercel — build ve hosting
+- pnpm — paket yönetimi
+
+## Mimari
+
+Kamuya açık istemci yalnızca `/api/reviews` uç noktasıyla iletişim kurar. Veri deposunun adresi ve yönetim parolası sunucu ortam değişkenlerinde tutulur. Yeni yorumlar varsayılan olarak onaysız kaydedilir; yalnızca geçerli yönetim oturumu bulunan kullanıcılar yorumları onaylayabilir veya kaldırabilir.
+
+## Yerel geliştirme
+
+Gereksinimler:
+
+- Node.js 20 veya üzeri
+- Corepack/pnpm
+
+```bash
+git clone https://github.com/mertkahraman789/burak-klinik.git
+cd burak-klinik
+corepack enable
+pnpm install
+cp .env.example .env.local
+pnpm dev
+```
+
+Windows PowerShell kullanıyorsanız örnek ortam dosyasını şu komutla kopyalayabilirsiniz:
+
+```powershell
+Copy-Item .env.example .env.local
+```
+
+Uygulama varsayılan olarak [http://localhost:3000](http://localhost:3000) adresinde çalışır.
+
+## Ortam değişkenleri
+
+| Değişken | Açıklama |
+| --- | --- |
+| `MOCK_API_URL` | Geri bildirim kayıtlarının tutulduğu HTTPS API adresi |
+| `ADMIN_PASSWORD` | Yönetim oturumu için en az 12 karakterlik parola |
+
+Gerçek değerleri repoya eklemeyin. `.env.example` yalnızca güvenli yer tutucular içerir.
+
+## Komutlar
+
+| Komut | Açıklama |
+| --- | --- |
+| `pnpm dev` | Geliştirme sunucusunu başlatır |
+| `pnpm lint` | ESLint kontrollerini çalıştırır |
+| `pnpm build` | Optimize production build üretir |
+| `pnpm start` | Production build'i yerel olarak çalıştırır |
+| `pnpm audit --prod` | Üretim bağımlılıklarını güvenlik açıklarına karşı tarar |
+
+## SEO
+
+Uygulama aşağıdaki dosyaları ve meta verileri otomatik üretir:
+
+- `/robots.txt`
+- `/sitemap.xml`
+- `/manifest.webmanifest`
+- Canonical URL
+- Open Graph ve Twitter kartları
+- Yerel işletme/Dentist JSON-LD verisi
+
+Production deploy sonrasında sitemap adresi Google Search Console üzerinden gönderilmelidir.
+
+## Güvenlik
+
+Güvenlik açığı bildirimleri için [SECURITY.md](SECURITY.md) dosyasındaki özel bildirim sürecini kullanın. Güvenlik sorunlarını herkese açık issue olarak paylaşmayın.
+
+## Sağlık bilgilendirmesi
+
+Sitedeki içerikler genel bilgilendirme amaçlıdır; muayene, tanı veya kişisel tedavi önerisinin yerine geçmez. Tedavi planları ve sonuçları kişisel klinik koşullara göre değişebilir.

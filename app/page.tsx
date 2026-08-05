@@ -1,73 +1,87 @@
 "use client";
 import { motion, AnimatePresence } from "framer-motion";
-import { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
 import { 
   MapPin, ArrowRight, CalendarHeart, Phone, Clock, 
-  MessageCircle, Smile, Star, Quote, Send,
-  ChevronDown, Check 
+  MessageCircle, Smile, Star, Quote, Send, ChevronDown, Check
 } from "lucide-react";
 
-const DEFAULT_REVIEWS = [
-  { id: "1", name: "Tuğba İncesoy", comment: "Burak hoca işinin ehli ve çok anlayışlı bir doktor, sıkıntılı dişleri ve süreçleri kolaylıkla atlatmamıza yardımcı oluyor iyi ki böyle güvenilir bir diş hekimi nizipte var .", rating: "5" },
-  { id: "2", name: "Ayse Göbelek", comment: "6 yaşında kızımın dişlerini yaptırdık. Sedasyon yöntemi uyutup 3dolgu 3 kanal tedavisi yaptılar. Çok memnun kaldık", rating: "5" },
-  { id: "3", name: "Sultan Sarı", comment: "İlginiz emeğiniz için tesekkür ederim.5yaşındaki kızıma sedasyon yöntemi ile 8kanal tedavisi yapıldı .memnun kaldık tavsiye ederim", rating: "5" },
-  { id: "4", name: "Müslüm Bozkurt", comment: "İşinin ehli bir diş hekimi", rating: "5" }
+type Review = {
+  id: string;
+  name: string;
+  comment: string;
+  rating: string;
+};
+
+const DEFAULT_REVIEWS: Review[] = [
+  { id: "default-1", name: "Tuğba İncesoy", comment: "Burak hoca işinin ehli ve çok anlayışlı bir doktor, sıkıntılı dişleri ve süreçleri kolaylıkla atlatmamıza yardımcı oluyor iyi ki böyle güvenilir bir diş hekimi nizipte var .", rating: "5" },
+  { id: "default-2", name: "Ayse Göbelek", comment: "6 yaşında kızımın dişlerini yaptırdık. Sedasyon yöntemi uyutup 3dolgu 3 kanal tedavisi yaptılar. Çok memnun kaldık", rating: "5" },
+  { id: "default-3", name: "Sultan Sarı", comment: "İlginiz emeğiniz için tesekkür ederim.5yaşındaki kızıma sedasyon yöntemi ile 8kanal tedavisi yapıldı .memnun kaldık tavsiye ederim", rating: "5" },
+  { id: "default-4", name: "Müslüm Bozkurt", comment: "İşinin ehli bir diş hekimi", rating: "5" },
 ];
 
 export default function Home() {
-  const [apiReviews, setApiReviews] = useState<any[]>([]);
+  const [apiReviews, setApiReviews] = useState<Review[]>([]);
   const [currentReview, setCurrentReview] = useState(0);
   const [isFormSubmitted, setIsFormSubmitted] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState("");
   const [rating, setRating] = useState(5);
   const [reviewerName, setReviewerName] = useState("");
   const [reviewText, setReviewText] = useState("");
+  const [website, setWebsite] = useState("");
+  const [hasConsent, setHasConsent] = useState(false);
 
-  
   useEffect(() => {
     fetch('/api/reviews')
-      .then(res => res.json())
-      .then(data => {
-        if (Array.isArray(data)) {
-          
-          setApiReviews(data);
-        }
+      .then((response) => response.ok ? response.json() : [])
+      .then((data: unknown) => {
+        if (Array.isArray(data)) setApiReviews(data as Review[]);
       })
-      .catch(err => console.error("Yorumlar çekilirken hata:", err));
+      .catch(() => setApiReviews([]));
   }, []);
 
-  const ALL_REVIEWS = [...DEFAULT_REVIEWS, ...apiReviews];
+  const allReviews = [...DEFAULT_REVIEWS, ...apiReviews];
 
   useEffect(() => {
-    const timer = setInterval(() => {
-      setCurrentReview((prev) => (prev + 1) % ALL_REVIEWS.length);
+    const timer = window.setInterval(() => {
+      setCurrentReview((previous) => (previous + 1) % allReviews.length);
     }, 5000);
-    return () => clearInterval(timer);
-  }, [ALL_REVIEWS.length]);
+    return () => window.clearInterval(timer);
+  }, [allReviews.length]);
 
-  const handleReviewSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    
+  const handleReviewSubmit = async (event: React.FormEvent) => {
+    event.preventDefault();
+    setIsSubmitting(true);
+    setSubmitError("");
+
     try {
-      
-      const res = await fetch('/api/reviews', {
+      const response = await fetch('/api/reviews', {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           name: reviewerName,
           comment: reviewText,
-          rating: rating.toString()
-        })
+          rating: rating.toString(),
+          website,
+          consent: hasConsent,
+        }),
       });
 
-      if (res.ok) {
-        
-        setIsFormSubmitted(true);
-        setReviewerName("");
-        setReviewText("");
-        setTimeout(() => setIsFormSubmitted(false), 4000);
+      if (!response.ok) {
+        const data = await response.json().catch(() => null);
+        throw new Error(data?.error ?? "Yorum gönderilemedi.");
       }
+
+      setIsFormSubmitted(true);
+      setReviewerName("");
+      setReviewText("");
+      setWebsite("");
+      setHasConsent(false);
     } catch (error) {
-      console.error("Yorum gönderilirken hata oluştu", error);
+      setSubmitError(error instanceof Error ? error.message : "Yorum gönderilemedi.");
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -78,14 +92,14 @@ export default function Home() {
       <div className="fixed inset-0 z-0 pointer-events-none overflow-hidden">
         <div 
           className="absolute inset-0 bg-cover bg-center bg-no-repeat opacity-[0.25] translate-y-24"
-          style={{ backgroundImage: "url('/gulus.png')" }} 
+          style={{ backgroundImage: "url('/gulus.webp')" }}
         ></div>
         <div className="absolute inset-0 bg-gradient-to-b from-[#FAFAFC]/30 via-[#FAFAFC]/60 to-[#FAFAFC]"></div>
       </div>
       
 
       
-      <a href="https://wa.me/905524139013" target="_blank" rel="noopener noreferrer" className="fixed bottom-6 right-6 z-50 bg-[#25D366] text-white p-4 rounded-full shadow-2xl hover:scale-110 transition-transform flex items-center justify-center group">
+      <a aria-label="WhatsApp ile iletişime geç" href="https://wa.me/905524139013" target="_blank" rel="noopener noreferrer" className="fixed bottom-6 right-6 z-50 bg-[#25D366] text-white p-4 rounded-full shadow-2xl hover:scale-110 transition-transform flex items-center justify-center group">
         <span className="absolute w-full h-full rounded-full bg-[#25D366] opacity-50 animate-ping"></span>
         <MessageCircle size={28} className="relative z-10" />
       </a>
@@ -94,9 +108,9 @@ export default function Home() {
         
         
         <nav className="w-full max-w-7xl mx-auto p-6 flex justify-between items-center">
-          <h1 className="text-xl font-bold tracking-tight text-slate-800">
+          <div className="text-xl font-bold tracking-tight text-slate-800">
             Dt. Burak <span className="font-light text-teal-600">Bozkurt</span>
-          </h1>
+          </div>
           <div className="flex items-center gap-6">
             <a 
               href="https://www.google.com/maps/search/?api=1&query=Fatih+Sultan,+Yaprak+Sk.+No:1/A,+27700+Nizip/Gaziantep" 
@@ -122,13 +136,13 @@ export default function Home() {
         
         <main className="flex-1 flex flex-col items-center justify-center px-6 py-16 min-h-[85vh]">
           <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, ease: "easeOut" }} className="text-center max-w-3xl">
-            <span className="inline-block py-1.5 px-4 rounded-full bg-teal-50 text-teal-700 text-xs font-bold tracking-widest mb-6 border border-teal-100">NİZİP'TE MODERN DİŞ TEDAVİSİ</span>
-            <h2 className="text-4xl md:text-6xl font-bold text-slate-900 leading-[1.15] mb-6">
-              Gülümsemenizi <br className="md:hidden" /><span className="text-teal-600 font-serif italic font-medium">güvenle</span> yenileyin.
-            </h2>
+            <span className="inline-block py-1.5 px-4 rounded-full bg-teal-50 text-teal-700 text-xs font-bold tracking-widest mb-6 border border-teal-100">NİZİP&apos;TE MODERN DİŞ TEDAVİSİ</span>
+            <h1 className="text-4xl md:text-6xl font-bold text-slate-900 leading-[1.15] mb-6">
+              Nizip diş kliniğinde <span className="text-teal-600 font-serif italic font-medium">ağız ve diş sağlığı</span>
+            </h1>
           </motion.div>
           <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.15, ease: "easeOut" }} className="text-center">
-            <p className="text-base md:text-lg text-slate-600 font-medium mb-10 max-w-xl mx-auto leading-relaxed">Dişçi koltuğu stresini geride bırakın. Modern teknoloji, şeffaf süreç ve ağrısız tedavi yöntemleriyle yanınızdayız.</p>
+            <p className="text-base md:text-lg text-slate-600 font-medium mb-10 max-w-xl mx-auto leading-relaxed">Dt. Burak Bozkurt ile muayene bulgularına dayalı, anlaşılır biçimde açıklanan ve kişiye özel planlanan ağız-diş sağlığı hizmetleri.</p>
           </motion.div>
           
           <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.3 }} className="flex flex-col sm:flex-row gap-4 w-full sm:w-auto">
@@ -170,27 +184,27 @@ export default function Home() {
         <section id="tedaviler" className="py-24 px-6 scroll-mt-8 border-t border-slate-200">
           <div className="max-w-7xl mx-auto">
             <div className="text-center mb-16">
-              <h3 className="text-3xl font-bold text-slate-900 mb-4">Uzmanlık Alanlarımız</h3>
-              <p className="text-slate-600 font-medium">Size en uygun tedaviyi belirlemek için detaylı muayene ile başlıyoruz.</p>
+              <h2 className="text-3xl font-bold text-slate-900 mb-4">Ağız ve Diş Sağlığı Hizmetleri</h2>
+              <p className="text-slate-600 font-medium">Her tedavi planı klinik muayene ve kişisel gereksinimler değerlendirilerek oluşturulur.</p>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
               <motion.div whileInView={{ opacity: 1, y: 0 }} initial={{ opacity: 0, y: 20 }} viewport={{ once: true }} className="p-8 rounded-2xl bg-white/90 backdrop-blur-sm border border-slate-100 shadow-sm hover:shadow-xl hover:border-teal-200 transition-all group">
-                <h4 className="text-xl font-bold text-slate-900 mb-3">İmplant Tedavisi</h4><p className="text-slate-500 text-sm leading-relaxed">Eksik dişlerinizi, doğal diş kökü formundaki yapay vidalarla ömür boyu kalıcı ve güvenli bir şekilde tamamlıyoruz.</p>
+                <h3 className="text-xl font-bold text-slate-900 mb-3">İmplant Tedavisi</h3><p className="text-slate-500 text-sm leading-relaxed">Eksik dişlerin fonksiyon ve görünümünü desteklemek amacıyla, kemik yapısı ve genel sağlık durumu değerlendirilerek planlanabilen bir tedavi seçeneğidir.</p>
               </motion.div>
               <motion.div whileInView={{ opacity: 1, y: 0 }} initial={{ opacity: 0, y: 20 }} viewport={{ once: true }} transition={{ delay: 0.1 }} className="p-8 rounded-2xl bg-white/90 backdrop-blur-sm border border-slate-100 shadow-sm hover:shadow-xl hover:border-teal-200 transition-all group">
-                <h4 className="text-xl font-bold text-slate-900 mb-3">Gülüş Tasarımı</h4><p className="text-slate-500 text-sm leading-relaxed">Yüz hatlarınıza en uygun, estetik ve doğal gülüşü size özel olarak planlayarak hayata geçiriyoruz.</p>
+                <h3 className="text-xl font-bold text-slate-900 mb-3">Gülüş Tasarımı</h3><p className="text-slate-500 text-sm leading-relaxed">Dişlerin formu, rengi, diş eti görünümü ve yüz oranları birlikte değerlendirilerek kişiye özel bir plan hazırlanır.</p>
               </motion.div>
               <motion.div whileInView={{ opacity: 1, y: 0 }} initial={{ opacity: 0, y: 20 }} viewport={{ once: true }} transition={{ delay: 0.2 }} className="p-8 rounded-2xl bg-white/90 backdrop-blur-sm border border-slate-100 shadow-sm hover:shadow-xl hover:border-teal-200 transition-all group">
-                <h4 className="text-xl font-bold text-slate-900 mb-3">Zirkonyum Kaplama</h4><p className="text-slate-500 text-sm leading-relaxed">Metal içermeyen, doğal dişe en yakın görünüme sahip estetik kaplamalarla sağlam ve güzel dişler sunuyoruz.</p>
+                <h3 className="text-xl font-bold text-slate-900 mb-3">Zirkonyum Kaplama</h3><p className="text-slate-500 text-sm leading-relaxed">Diş dokusu, kapanış ve estetik beklentiler değerlendirilerek kullanılabilen metal içermeyen kaplama seçeneklerinden biridir.</p>
               </motion.div>
               <motion.div whileInView={{ opacity: 1, y: 0 }} initial={{ opacity: 0, y: 20 }} viewport={{ once: true }} transition={{ delay: 0.3 }} className="p-8 rounded-2xl bg-white/90 backdrop-blur-sm border border-slate-100 shadow-sm hover:shadow-xl hover:border-teal-200 transition-all group">
-                <h4 className="text-xl font-bold text-slate-900 mb-3">Diş Beyazlatma</h4><p className="text-slate-500 text-sm leading-relaxed">Güvenli yöntemlerle dişlerinizdeki renklenmeleri giderip, kısa sürede bembeyaz dişlere kavuşmanızı sağlıyoruz.</p>
+                <h3 className="text-xl font-bold text-slate-900 mb-3">Diş Beyazlatma</h3><p className="text-slate-500 text-sm leading-relaxed">Diş ve diş eti sağlığı kontrol edildikten sonra, renklenmenin türüne göre hekim gözetiminde planlanan estetik bir işlemdir.</p>
               </motion.div>
               <motion.div whileInView={{ opacity: 1, y: 0 }} initial={{ opacity: 0, y: 20 }} viewport={{ once: true }} transition={{ delay: 0.4 }} className="p-8 rounded-2xl bg-white/90 backdrop-blur-sm border border-slate-100 shadow-sm hover:shadow-xl hover:border-teal-200 transition-all group">
-                <h4 className="text-xl font-bold text-slate-900 mb-3">Kanal Tedavisi</h4><p className="text-slate-500 text-sm leading-relaxed">Ağrıyan, çürümüş veya enfekte olmuş dişlerinizi çekmek yerine, iç kısmını temizleyerek sağlığına kavuşturuyoruz.</p>
+                <h3 className="text-xl font-bold text-slate-900 mb-3">Kanal Tedavisi</h3><p className="text-slate-500 text-sm leading-relaxed">Dişin iç dokusunun etkilendiği durumlarda enfekte dokunun uzaklaştırılması ve dişin ağızda tutulmasının desteklenmesi amaçlanır.</p>
               </motion.div>
               <motion.div whileInView={{ opacity: 1, y: 0 }} initial={{ opacity: 0, y: 20 }} viewport={{ once: true }} transition={{ delay: 0.5 }} className="p-8 rounded-2xl bg-white/90 backdrop-blur-sm border border-slate-100 shadow-sm hover:shadow-xl hover:border-teal-200 transition-all group">
-                <h4 className="text-xl font-bold text-slate-900 mb-3">Yaprak Porselen</h4><p className="text-slate-500 text-sm leading-relaxed">Dişlerin sadece ön yüzeyine yapıştırılan incecik estetik porselen yapraklarla şekil ve renk kusurlarını tamamen gizliyoruz.</p>
+                <h3 className="text-xl font-bold text-slate-900 mb-3">Yaprak Porselen</h3><p className="text-slate-500 text-sm leading-relaxed">Uygun vakalarda dişlerin ön yüzeyine uygulanan ince porselen restorasyonlarla biçim ve renk düzenlemesi planlanabilir.</p>
               </motion.div>
             </div>
           </div>
@@ -204,10 +218,10 @@ export default function Home() {
                 <Star className="text-yellow-400 fill-yellow-400" size={24} />
                 <h3 className="text-3xl font-bold">Hastalarımız Ne Diyor?</h3>
               </div>
-              <p className="text-slate-400 mb-12">Yüzlerce mutlu gülüşün arkasındaki gerçek Google deneyimleri.</p>
+              <p className="text-slate-400 mb-12">Ziyaretçilerin kendi ifadeleriyle paylaştığı tedavi deneyimleri.</p>
               
               <div className="relative h-[280px]">
-                {ALL_REVIEWS.length > 0 && (
+                {allReviews.length > 0 && (
                   <AnimatePresence mode="wait">
                     <motion.div
                       key={currentReview}
@@ -218,20 +232,19 @@ export default function Home() {
                       className="absolute inset-0 bg-slate-800/50 p-8 rounded-3xl border border-slate-700/50 shadow-inner flex flex-col"
                     >
                       <Quote size={32} className="text-teal-600/50 mb-6" />
-                      <p className="text-lg leading-relaxed font-medium mb-8 text-slate-100 line-clamp-4">"{ALL_REVIEWS[currentReview]?.comment}"</p>
+                      <p className="text-lg leading-relaxed font-medium mb-8 text-slate-100 line-clamp-4">&ldquo;{allReviews[currentReview]?.comment}&rdquo;</p>
                       <div className="flex items-center justify-between gap-4 mt-auto">
                         <div className="flex items-center gap-3">
-                           <img src="https://api.iconify.design/logos:google-icon.svg" alt="Google" className="w-5 h-5" />
                            <div>
-                              <p className="font-bold text-teal-400 leading-tight">{ALL_REVIEWS[currentReview]?.name}</p>
+                              <p className="font-bold text-teal-400 leading-tight">{allReviews[currentReview]?.name}</p>
                               <div className="flex items-center gap-1.5 text-slate-500 text-[11px] font-medium tracking-wide mt-0.5">
                                   <Check size={12} className="text-teal-500" />
-                                  <span>Google'da Doğrulandı</span>
+                                  <span>Ziyaretçi geri bildirimi</span>
                               </div>
                            </div>
                         </div>
                         <div className="flex gap-1 shrink-0">
-                          {[...Array(Number(ALL_REVIEWS[currentReview]?.rating) || 5)].map((_, i) => (
+                          {[...Array(Number(allReviews[currentReview]?.rating) || 5)].map((_, i) => (
                             <Star key={i} size={16} className="text-yellow-400 fill-yellow-400" />
                           ))}
                         </div>
@@ -242,10 +255,11 @@ export default function Home() {
               </div>
               
               <div className="flex gap-2 mt-8 justify-center lg:justify-start">
-                {ALL_REVIEWS.map((_, idx) => (
+                {allReviews.map((review, idx) => (
                   <button 
-                    key={idx} 
+                    key={review.id}
                     onClick={() => setCurrentReview(idx)}
+                    aria-label={`${idx + 1}. yorumu göster`}
                     className={`h-2 rounded-full transition-all duration-300 ${currentReview === idx ? 'w-8 bg-teal-500' : 'w-2 bg-slate-700 hover:bg-slate-500'}`}
                   />
                 ))}
@@ -266,7 +280,7 @@ export default function Home() {
                     <label className="block text-sm font-medium text-slate-400 mb-2">Puanınız</label>
                     <div className="flex gap-2">
                       {[1, 2, 3, 4, 5].map((star) => (
-                        <button type="button" key={star} onClick={() => setRating(star)} className="focus:outline-none">
+                        <button aria-label={`${star} yıldız`} type="button" key={star} onClick={() => setRating(star)} className="focus:outline-none">
                           <Star size={28} className={`transition-colors ${rating >= star ? 'text-yellow-400 fill-yellow-400' : 'text-slate-600'}`} />
                         </button>
                       ))}
@@ -277,6 +291,8 @@ export default function Home() {
                     <input 
                       type="text" 
                       required 
+                      minLength={2}
+                      maxLength={80}
                       value={reviewerName}
                       onChange={(e) => setReviewerName(e.target.value)}
                       className="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-teal-500 focus:ring-1 focus:ring-teal-500 transition-all" 
@@ -287,6 +303,8 @@ export default function Home() {
                     <label className="block text-sm font-medium text-slate-400 mb-2">Yorumunuz</label>
                     <textarea 
                       required 
+                      minLength={10}
+                      maxLength={1000}
                       rows={3} 
                       value={reviewText}
                       onChange={(e) => setReviewText(e.target.value)}
@@ -294,8 +312,17 @@ export default function Home() {
                       placeholder="Tedavi süreciniz nasıldı?"
                     ></textarea>
                   </div>
-                  <button type="submit" className="w-full bg-teal-600 hover:bg-teal-500 text-white font-bold py-3.5 rounded-xl flex items-center justify-center gap-2 transition-colors">
-                    <Send size={18} /> Yorumu Gönder
+                  <div className="absolute -left-[10000px]" aria-hidden="true">
+                    <label htmlFor="website">Web sitesi</label>
+                    <input id="website" tabIndex={-1} autoComplete="off" value={website} onChange={(event) => setWebsite(event.target.value)} />
+                  </div>
+                  <label className="flex items-start gap-3 text-xs leading-relaxed text-slate-400">
+                    <input required type="checkbox" checked={hasConsent} onChange={(event) => setHasConsent(event.target.checked)} className="mt-1 accent-teal-500" />
+                    <span>Adımın ve yorumumun incelenmesi ve onaylanırsa bu sitede yayımlanması amacıyla işlenmesini kabul ediyorum. Sağlıkla ilgili özel bilgi paylaşmamam gerektiğini biliyorum.</span>
+                  </label>
+                  {submitError && <p role="alert" className="text-sm text-red-300">{submitError}</p>}
+                  <button disabled={isSubmitting} type="submit" className="w-full bg-teal-600 hover:bg-teal-500 disabled:opacity-60 text-white font-bold py-3.5 rounded-xl flex items-center justify-center gap-2 transition-colors">
+                    <Send size={18} /> {isSubmitting ? "Gönderiliyor..." : "Yorumu Gönder"}
                   </button>
                 </form>
               )}
@@ -307,7 +334,7 @@ export default function Home() {
         <section className="py-24 px-6 relative z-10 border-t border-slate-100 bg-[#FAFAFC]">
           <div className="max-w-4xl mx-auto">
             <div className="text-center mb-16">
-              <h3 className="text-3xl md:text-4xl font-bold text-slate-900 mb-4">Sıkça Sorulan Sorular</h3>
+              <h2 className="text-3xl md:text-4xl font-bold text-slate-900 mb-4">Sıkça Sorulan Sorular</h2>
               <p className="text-slate-600 font-medium">Tedavilerimiz hakkında aklınıza takılan tüm detaylar.</p>
             </div>
 
@@ -315,27 +342,27 @@ export default function Home() {
               {[
                 {
                   q: "Kanal tedavisi ağrılı bir işlem midir?",
-                  a: "Hayır. Modern lokal anestezi teknikleri sayesinde kanal tedavisi sırasında hiçbir ağrı hissetmezsiniz. İşlem sonrası oluşabilecek hafif hassasiyetler ise standart ağrı kesicilerle kolayca kontrol altına alınır."
+                  a: "Kanal tedavisi çoğunlukla lokal anestezi altında yapılır. İşlem sırasında veya sonrasında hissedilen rahatsızlık kişiden kişiye değişebilir; mevcut enfeksiyon ve dişin durumu muayenede değerlendirilir."
                 },
                 {
                   q: "Diş beyazlatma (Bleaching) diş mineme zarar verir mi?",
-                  a: "Hekim kontrolünde profesyonel ürünlerle yapılan diş beyazlatma işlemleri diş minesine kesinlikle zarar vermez. Sadece işlem sonrasında geçici bir hassasiyet yaşanabilir, bu da birkaç gün içinde tamamen geçer."
+                  a: "Diş beyazlatma öncesinde diş ve diş eti sağlığı değerlendirilmelidir. Hekim gözetimindeki uygulamalarda geçici hassasiyet görülebilir; yöntemin uygunluğu kişiye göre belirlenir."
                 },
                 {
                   q: "İmplant tedavisi ne kadar sürer?",
-                  a: "İmplantın çene kemiğine yerleştirilmesi genellikle tek diş için 15-20 dakika sürer. Ancak implantın kemikle tamamen kaynaşması (osteointegrasyon) için duruma göre 2 ile 3 ay arasında bir bekleme süresi gerekir."
+                  a: "İşlemin ve iyileşme döneminin süresi; implant sayısı, kemik yapısı, ek işlem gereksinimi ve genel sağlık durumuna göre değişir. Kişisel zamanlama muayene ve görüntüleme sonrasında planlanır."
                 },
                 {
                   q: "Zirkonyum ile klasik porselen kaplama arasındaki fark nedir?",
-                  a: "Klasik porselenlerin alt yapısında metal bulunur, bu da diş etinde morarma ve yapay bir görüntü yaratabilir. Zirkonyum ise ışık geçirgenliğine sahip, biyolojik olarak insan vücuduyla tam uyumlu, %100 doğal görünümlü premium bir malzemedir."
+                  a: "Metal destekli porselen ve zirkonyum restorasyonların optik, mekanik ve uygulama özellikleri farklıdır. Hangi seçeneğin uygun olduğu diş dokusu, kapanış, estetik beklenti ve klinik koşullara göre belirlenir."
                 },
                 {
                   q: "Diş taşı temizliği dişi çizer mi?",
-                  a: "Kesinlikle çizmez. Diş taşı temizliği işlemi minesi üzerinde yapılmaz; ultrasonik cihazlarla diş yüzeyine tutunan zararlı tartarlar titreşim yoluyla uzaklaştırılır. Diş sağlığı için her 6 ayda bir yapılması önerilir."
+                  a: "Diş taşı temizliği, birikintilerin uygun cihazlarla diş yüzeyinden uzaklaştırılması işlemidir. Kontrol ve temizlik sıklığı, kişinin ağız bakımı ve diş eti sağlığına göre diş hekimi tarafından belirlenir."
                 },
                 {
                   q: "Gülüş tasarımı süreci nasıl ilerliyor?",
-                  a: "Öncelikle ağız içi ölçüleriniz ve fotoğraflarınız alınır. Dijital ortamda yüz hatlarınıza en uygun gülüş tasarlanır. Siz onayladıktan sonra (gerekiyorsa lamine veya zirkonyum ile) yeni gülüşünüz hayata geçirilir."
+                  a: "Süreç; ağız-diş muayenesi, gerekli kayıtların alınması, beklentilerin görüşülmesi ve uygun tedavi seçeneklerinin değerlendirilmesiyle ilerler. Plan ve sonuçlar kişisel klinik koşullara göre değişebilir."
                 }
               ].map((faq, index) => (
                 <FaqItem key={index} question={faq.q} answer={faq.a} />
@@ -348,7 +375,7 @@ export default function Home() {
         <section id="iletisim" className="py-24 bg-white/70 backdrop-blur-md px-6 scroll-mt-8 border-t border-slate-200">
           <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
             <div>
-              <h3 className="text-3xl font-bold text-slate-900 mb-6">Bize Ulaşın</h3>
+              <h2 className="text-3xl font-bold text-slate-900 mb-6">Nizip Kliniği İletişim Bilgileri</h2>
               <p className="text-slate-500 mb-10">Randevu oluşturmak veya tedaviler hakkında bilgi almak için bizimle iletişime geçmekten çekinmeyin.</p>
               <div className="space-y-4">
                 <a href="tel:+905524139013" className="flex items-start gap-4 group hover:bg-white p-4 -ml-4 rounded-2xl transition-all cursor-pointer border border-transparent hover:border-slate-100 hover:shadow-sm">
@@ -371,10 +398,17 @@ export default function Home() {
                   <MapPin size={18} className="text-teal-600" /> Harita Uygulamasında Aç
                 </div>
               </a>
-              <iframe width="100%" height="100%" frameBorder="0" scrolling="no" marginHeight={0} marginWidth={0} src="https://maps.google.com/maps?width=100%25&amp;height=600&amp;hl=tr&amp;q=Fatih%20Sultan,%20Yaprak%20Sk.%20No:1/A,%2027700%20Nizip/Gaziantep&amp;t=&amp;z=15&amp;ie=UTF8&amp;iwloc=B&amp;output=embed" className="absolute inset-0 grayscale-[10%] contrast-[1.05]"></iframe>
+              <iframe title="Diş Hekimi Burak Bozkurt Nizip klinik konumu" loading="lazy" referrerPolicy="no-referrer-when-downgrade" width="100%" height="100%" frameBorder="0" scrolling="no" marginHeight={0} marginWidth={0} src="https://maps.google.com/maps?width=100%25&amp;height=600&amp;hl=tr&amp;q=Fatih%20Sultan,%20Yaprak%20Sk.%20No:1/A,%2027700%20Nizip/Gaziantep&amp;t=&amp;z=15&amp;ie=UTF8&amp;iwloc=B&amp;output=embed" className="absolute inset-0 grayscale-[10%] contrast-[1.05]"></iframe>
             </div>
           </div>
         </section>
+
+        <footer className="border-t border-slate-200 bg-white px-6 py-10">
+          <div className="mx-auto flex max-w-7xl flex-col gap-4 text-sm text-slate-500 md:flex-row md:items-center md:justify-between">
+            <p>© {new Date().getFullYear()} Dt. Burak Bozkurt. Tüm hakları saklıdır.</p>
+            <p className="max-w-2xl md:text-right">Bu sitedeki içerikler genel bilgilendirme amaçlıdır; muayene, tanı veya kişisel tedavi önerisinin yerine geçmez. Tedavi sonuçları kişiden kişiye değişebilir.</p>
+          </div>
+        </footer>
         
       </div>
     </div>
@@ -388,6 +422,7 @@ function FaqItem({ question, answer }: { question: string; answer: string }) {
     <div className="border border-slate-200 rounded-2xl overflow-hidden bg-white/90 backdrop-blur-sm transition-colors hover:border-teal-300 shadow-sm">
       <button 
         onClick={() => setIsOpen(!isOpen)} 
+        aria-expanded={isOpen}
         className="w-full flex items-center justify-between p-6 text-left focus:outline-none"
       >
         <span className="font-bold text-slate-800 pr-4">{question}</span>
