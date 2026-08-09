@@ -1,10 +1,18 @@
 import { NextResponse } from "next/server";
 import {
+  approveReview,
+  createReview,
+  deleteReview,
+  hasDatabaseConfiguration,
+  listReviews,
+} from "@/lib/reviews-db";
+import {
   ADMIN_SESSION_COOKIE,
   checkRateLimit,
   createAdminSession,
   getClientIp,
   hasValidAdminSession,
+  isSameOriginRequest,
   isValidAdminPassword,
 } from "@/lib/security";
 
@@ -15,19 +23,10 @@ const JSON_HEADERS = {
   "X-Robots-Tag": "noindex, nofollow, noarchive",
 };
 const MAX_BODY_BYTES = 4_096;
-const MAX_UPSTREAM_BYTES = 512_000;
-const UPSTREAM_TIMEOUT_MS = 7_000;
 const VALID_ID = /^[a-zA-Z0-9_-]{1,64}$/;
 const CONTROL_CHARACTERS = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F\u202A-\u202E\u2066-\u2069]/g;
 
 type JsonObject = Record<string, unknown>;
-type Review = {
-  id: string;
-  name: string;
-  comment: string;
-  rating: string;
-  isApproved: boolean;
-};
 type JsonBodyResult =
   | { ok: true; body: JsonObject }
   | { ok: false; status: 400 | 413 | 415 };
@@ -37,28 +36,6 @@ function jsonError(message: string, status: number, extraHeaders = {}) {
     { error: message },
     { status, headers: { ...JSON_HEADERS, ...extraHeaders } },
   );
-}
-
-function getApiUrl() {
-  const configuredUrl = process.env.MOCK_API_URL;
-  if (!configuredUrl) return null;
-
-  try {
-    const url = new URL(configuredUrl);
-    if (
-      url.protocol !== "https:" ||
-      url.username ||
-      url.password ||
-      url.search ||
-      url.hash
-    ) {
-      return null;
-    }
-
-    return url.toString().replace(/\/$/, "");
-  } catch {
-    return null;
-  }
 }
 
 function getReviewId(request: Request) {
@@ -72,29 +49,6 @@ function unauthorized() {
 
 function forbidden() {
   return jsonError("İsteğin kaynağı doğrulanamadı.", 403);
-}
-
-function isSameOriginRequest(request: Request) {
-  const origin = request.headers.get("origin");
-  const fetchSite = request.headers.get("sec-fetch-site");
-  if (!origin || (fetchSite && fetchSite !== "same-origin")) return false;
-
-  const requestUrl = new URL(request.url);
-  const forwardedHost = request.headers
-    .get("x-forwarded-host")
-    ?.split(",")[0]
-    ?.trim();
-  const forwardedProtocol = request.headers
-    .get("x-forwarded-proto")
-    ?.split(",")[0]
-    ?.trim();
-  const expectedOrigin = `${forwardedProtocol || requestUrl.protocol.replace(":", "")}://${forwardedHost || requestUrl.host}`;
-
-  try {
-    return new URL(origin).origin === expectedOrigin;
-  } catch {
-    return false;
-  }
 }
 
 async function readJsonObject(request: Request): Promise<JsonBodyResult> {
@@ -158,76 +112,17 @@ function cleanText(value: unknown) {
     : "";
 }
 
-function sanitizeReview(value: unknown): Review | null {
-  if (!value || typeof value !== "object" || Array.isArray(value)) return null;
-  const item = value as JsonObject;
-  const id = String(item.id ?? "");
-  const name = cleanText(item.name);
-  const comment = cleanText(item.comment);
-  const rating = Number(item.rating);
-
-  if (
-    !VALID_ID.test(id) ||
-    name.length < 1 ||
-    name.length > 80 ||
-    comment.length < 1 ||
-    comment.length > 1_000 ||
-    !Number.isInteger(rating) ||
-    rating < 1 ||
-    rating > 5
-  ) {
-    return null;
-  }
-
-  return {
-    id,
-    name,
-    comment,
-    rating: String(rating),
-    isApproved: item.isApproved === true,
-  };
-}
-
-async function fetchUpstreamJson(url: string, init?: RequestInit) {
-  const response = await fetch(url, {
-    ...init,
-    cache: "no-store",
-    signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
-  });
-  if (!response.ok) throw new Error("Review service unavailable");
-
-  const contentLength = Number(response.headers.get("content-length") ?? 0);
-  if (contentLength > MAX_UPSTREAM_BYTES) {
-    throw new Error("Review service response too large");
-  }
-
-  const text = await response.text();
-  if (Buffer.byteLength(text, "utf8") > MAX_UPSTREAM_BYTES) {
-    throw new Error("Review service response too large");
-  }
-
-  return JSON.parse(text) as unknown;
-}
-
 export async function GET(request: Request) {
-  const apiUrl = getApiUrl();
-  if (!apiUrl) return jsonError("Hizmet geçici olarak kullanılamıyor.", 503);
+  if (!hasDatabaseConfiguration()) {
+    return jsonError("Hizmet geçici olarak kullanılamıyor.", 503);
+  }
 
   const adminView = new URL(request.url).searchParams.get("scope") === "admin";
   const hasAdminSession = hasValidAdminSession(request);
   if (adminView && !hasAdminSession) return unauthorized();
 
   try {
-    const data = await fetchUpstreamJson(apiUrl, {
-      headers: { Accept: "application/json" },
-    });
-    if (!Array.isArray(data)) {
-      return NextResponse.json([], { headers: JSON_HEADERS });
-    }
-
-    const reviews = data
-      .map(sanitizeReview)
-      .filter((item): item is Review => item !== null);
+    const reviews = await listReviews();
     if (adminView) {
       return NextResponse.json(reviews, { headers: JSON_HEADERS });
     }
@@ -293,20 +188,15 @@ export async function PUT(request: Request) {
   if (!isSameOriginRequest(request)) return forbidden();
   if (!hasValidAdminSession(request)) return unauthorized();
 
-  const apiUrl = getApiUrl();
   const id = getReviewId(request);
-  if (!apiUrl || !id) {
-    return jsonError("Geçersiz istek.", 400);
+  if (!id) return jsonError("Geçersiz istek.", 400);
+  if (!hasDatabaseConfiguration()) {
+    return jsonError("Hizmet geçici olarak kullanılamıyor.", 503);
   }
 
   try {
-    const data = await fetchUpstreamJson(`${apiUrl}/${encodeURIComponent(id)}`, {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ isApproved: true }),
-    });
-    const review = sanitizeReview(data);
-    if (!review) throw new Error("Invalid review response");
+    const review = await approveReview(id);
+    if (!review) return jsonError("Yorum bulunamadı.", 404);
     return NextResponse.json(review, { headers: JSON_HEADERS });
   } catch {
     return jsonError("Yorum güncellenemedi.", 502);
@@ -317,17 +207,15 @@ export async function DELETE(request: Request) {
   if (!isSameOriginRequest(request)) return forbidden();
   if (!hasValidAdminSession(request)) return unauthorized();
 
-  const apiUrl = getApiUrl();
   const id = getReviewId(request);
-  if (!apiUrl || !id) {
-    return jsonError("Geçersiz istek.", 400);
+  if (!id) return jsonError("Geçersiz istek.", 400);
+  if (!hasDatabaseConfiguration()) {
+    return jsonError("Hizmet geçici olarak kullanılamıyor.", 503);
   }
 
   try {
-    await fetchUpstreamJson(`${apiUrl}/${encodeURIComponent(id)}`, {
-      method: "DELETE",
-      headers: { Accept: "application/json" },
-    });
+    const deleted = await deleteReview(id);
+    if (!deleted) return jsonError("Yorum bulunamadı.", 404);
     return NextResponse.json({ ok: true }, { headers: JSON_HEADERS });
   } catch {
     return jsonError("Yorum silinemedi.", 502);
@@ -373,15 +261,13 @@ export async function POST(request: Request) {
     return jsonError("Lütfen ad, yorum ve puan alanlarını geçerli biçimde doldurun.", 400);
   }
 
-  const apiUrl = getApiUrl();
-  if (!apiUrl) return jsonError("Hizmet geçici olarak kullanılamıyor.", 503);
+  if (!hasDatabaseConfiguration()) {
+    return jsonError("Hizmet geçici olarak kullanılamıyor.", 503);
+  }
 
   try {
-    await fetchUpstreamJson(apiUrl, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name, comment, rating: String(rating), isApproved: false }),
-    });
+    const review = await createReview({ name, comment, rating });
+    if (!review) throw new Error("Review insert failed");
 
     return NextResponse.json({ ok: true }, { status: 201, headers: JSON_HEADERS });
   } catch {

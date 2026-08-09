@@ -25,13 +25,13 @@ Dt. Burak Bozkurt'un Nizip'teki kliniği için geliştirilen; yerel SEO, hasta g
 - React 19 ve TypeScript
 - Tailwind CSS 4
 - Framer Motion
-- MockAPI — geri bildirim veri deposu
+- Neon Serverless Postgres — geri bildirim veri deposu
 - Vercel — build ve hosting
 - pnpm — paket yönetimi
 
 ## Mimari
 
-Kamuya açık istemci yalnızca `/api/reviews` uç noktasıyla iletişim kurar. Veri deposunun adresi ve yönetim parolası sunucu ortam değişkenlerinde tutulur. Yeni yorumlar varsayılan olarak onaysız kaydedilir; yalnızca geçerli yönetim oturumu bulunan kullanıcılar yorumları onaylayabilir veya kaldırabilir.
+Kamuya açık istemci yalnızca `/api/reviews` uç noktasıyla iletişim kurar; PostgreSQL veritabanına doğrudan erişemez. Parametreli sorgularla kullanılan veritabanı bağlantısı ve yönetim parolası yalnızca sunucu ortam değişkenlerinde tutulur. Yeni yorumlar varsayılan olarak onaysız kaydedilir; yalnızca geçerli yönetim oturumu bulunan kullanıcılar yorumları onaylayabilir veya kaldırabilir.
 
 ## Yerel geliştirme
 
@@ -61,7 +61,7 @@ Uygulama varsayılan olarak [http://localhost:3000](http://localhost:3000) adres
 
 | Değişken | Açıklama |
 | --- | --- |
-| `MOCK_API_URL` | Geri bildirim kayıtlarının tutulduğu HTTPS API adresi |
+| `DATABASE_URL` | Sunucu tarafında kullanılan PostgreSQL bağlantı adresi; istemciye açılmaz |
 | `ADMIN_PASSWORD` | Yönetim parolası; production'da Vercel Sensitive değişkeni olarak saklanır |
 | `ADMIN_PASSWORD_HASH` | İsteğe bağlı; ayarlandığında paroladan önce doğrulanan tuzlanmış `scrypt` özeti |
 | `ADMIN_SESSION_SECRET` | Paroladan bağımsız, en az 32 karakterlik rastgele oturum imza anahtarı |
@@ -76,6 +76,7 @@ Gerçek değerleri repoya eklemeyin. `.env.example` yalnızca güvenli yer tutuc
 | `pnpm lint` | ESLint kontrollerini çalıştırır |
 | `pnpm build` | Optimize production build üretir |
 | `pnpm start` | Production build'i yerel olarak çalıştırır |
+| `pnpm test:security` | CSP, origin/CSRF, gövde sınırı ve yönetim oturumu smoke testlerini çalıştırır |
 | `pnpm audit --prod` | Üretim bağımlılıklarını güvenlik açıklarına karşı tarar |
 
 ## SEO

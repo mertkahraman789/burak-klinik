@@ -135,6 +135,29 @@ export function hasValidAdminSession(request: Request) {
   );
 }
 
+export function isSameOriginRequest(request: Request) {
+  const origin = request.headers.get("origin");
+  const fetchSite = request.headers.get("sec-fetch-site");
+  if (!origin || (fetchSite && fetchSite !== "same-origin")) return false;
+
+  const requestUrl = new URL(request.url);
+  const forwardedHost = request.headers
+    .get("x-forwarded-host")
+    ?.split(",")[0]
+    ?.trim();
+  const forwardedProtocol = request.headers
+    .get("x-forwarded-proto")
+    ?.split(",")[0]
+    ?.trim();
+  const expectedOrigin = `${forwardedProtocol || requestUrl.protocol.replace(":", "")}://${forwardedHost || requestUrl.host}`;
+
+  try {
+    return new URL(origin).origin === expectedOrigin;
+  } catch {
+    return false;
+  }
+}
+
 export function getClientIp(request: Request) {
   const candidate =
     request.headers.get("x-vercel-forwarded-for")?.split(",")[0]?.trim() ||

@@ -30,7 +30,7 @@ const server = spawn(process.execPath, [nextBin, "start", "-p", String(port)], {
     ADMIN_PASSWORD_HASH: encodedTestPasswordHash,
     ADMIN_SESSION_SECRET:
       "local-audit-session-secret-64-characters-long-not-for-production-0001",
-    MOCK_API_URL: "https://127.0.0.1:1/reviews",
+    DATABASE_URL: "postgresql://audit:audit@127.0.0.1:1/audit?sslmode=require",
   },
   stdio: ["ignore", "pipe", "pipe"],
 });
@@ -117,7 +117,7 @@ try {
   assert.equal(
     adminResponse.status,
     502,
-    "A valid signed session must pass authentication before the test upstream fails",
+    "A valid signed session must pass authentication before the test database fails",
   );
 
   process.stdout.write("Security smoke tests passed.\n");
