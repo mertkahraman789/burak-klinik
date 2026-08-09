@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { Plus_Jakarta_Sans } from 'next/font/google';
+import { headers } from 'next/headers';
 import './globals.css';
 
 const jakarta = Plus_Jakarta_Sans({ subsets: ['latin'] });
@@ -43,12 +44,13 @@ export const metadata: Metadata = {
   category: 'health',
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  
+  const nonce = (await headers()).get('x-nonce') ?? undefined;
+
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Dentist",
@@ -85,8 +87,9 @@ export default function RootLayout({
     <html lang="tr">
       <body className={`${jakarta.className} bg-[#FDFDFD] text-slate-800 antialiased`}>
         <script
+          nonce={nonce}
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }}
         />
         {children}
       </body>

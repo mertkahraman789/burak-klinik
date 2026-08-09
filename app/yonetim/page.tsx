@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { Star, Check, Trash2, ShieldCheck, ArrowLeft, RefreshCw, Globe } from "lucide-react";
+import { Star, Check, Trash2, ShieldCheck, ArrowLeft, RefreshCw, Globe, LogOut } from "lucide-react";
 import Link from "next/link";
 
 type AdminReview = {
@@ -32,7 +32,7 @@ export default function AdminPanel() {
   const fetchReviews = async () => {
     setLoading(true);
     try {
-      const res = await fetch('/api/reviews', { cache: 'no-store' });
+      const res = await fetch('/api/reviews?scope=admin', { cache: 'no-store' });
       
       if (!res.ok) throw new Error("Yetkisiz");
 
@@ -73,12 +73,13 @@ export default function AdminPanel() {
 
   const handleApprove = async (id: string) => {
     try {
-      await fetch(`/api/reviews?id=${id}`, {
+      const response = await fetch(`/api/reviews?id=${encodeURIComponent(id)}`, {
         method: "PUT"
       });
-      fetchReviews(); 
-    } catch (error) {
-      console.error("Onaylama hatası", error);
+      if (!response.ok) throw new Error("Yorum onaylanamadı");
+      await fetchReviews();
+    } catch {
+      alert("Yorum onaylanamadı. Oturumunuz sona ermiş olabilir.");
     }
   };
 
@@ -86,13 +87,25 @@ export default function AdminPanel() {
     if(!window.confirm("Bu yorumu kalıcı olarak silmek istediğine emin misin?")) return;
     
     try {
-      await fetch(`/api/reviews?id=${id}`, {
+      const response = await fetch(`/api/reviews?id=${encodeURIComponent(id)}`, {
         method: "DELETE"
       });
-      fetchReviews(); 
-    } catch (error) {
-      console.error("Silme hatası", error);
+      if (!response.ok) throw new Error("Yorum silinemedi");
+      await fetchReviews();
+    } catch {
+      alert("Yorum silinemedi. Oturumunuz sona ermiş olabilir.");
     }
+  };
+
+  const handleLogout = async () => {
+    await fetch('/api/reviews', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'logout' })
+    }).catch(() => undefined);
+    setPendingReviews([]);
+    setApprovedReviews([]);
+    setIsAuthenticated(false);
   };
 
   if (!isAuthenticated) {
@@ -104,7 +117,10 @@ export default function AdminPanel() {
             <h1 className="text-2xl font-bold text-white">Yönetim Girişi</h1>
           </div>
           <input 
-            type="password" 
+            type="password"
+            name="password"
+            autoComplete="current-password"
+            maxLength={256}
             placeholder="Admin Şifresi" 
             value={password}
             onChange={(e) => setPassword(e.target.value)}
@@ -129,12 +145,21 @@ export default function AdminPanel() {
             </Link>
             <h1 className="text-2xl font-bold">Klinik Yorum Yönetimi</h1>
           </div>
-          <button 
-            onClick={() => fetchReviews()} 
-            className="flex items-center gap-2 bg-slate-800 hover:bg-slate-700 text-teal-400 px-4 py-2 rounded-xl text-sm font-medium transition-colors border border-slate-700"
-          >
-            <RefreshCw size={16} className={loading ? "animate-spin" : ""} /> Yenile
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              onClick={() => fetchReviews()}
+              className="flex items-center gap-2 bg-slate-800 hover:bg-slate-700 text-teal-400 px-4 py-2 rounded-xl text-sm font-medium transition-colors border border-slate-700"
+            >
+              <RefreshCw size={16} className={loading ? "animate-spin" : ""} /> Yenile
+            </button>
+            <button
+              onClick={handleLogout}
+              className="flex items-center gap-2 bg-slate-800 hover:bg-slate-700 text-slate-300 px-4 py-2 rounded-xl text-sm font-medium transition-colors border border-slate-700"
+              title="Güvenli çıkış"
+            >
+              <LogOut size={16} /> Çıkış
+            </button>
+          </div>
         </div>
 
         {loading ? (

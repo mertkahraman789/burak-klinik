@@ -62,7 +62,9 @@ Uygulama varsayılan olarak [http://localhost:3000](http://localhost:3000) adres
 | Değişken | Açıklama |
 | --- | --- |
 | `MOCK_API_URL` | Geri bildirim kayıtlarının tutulduğu HTTPS API adresi |
-| `ADMIN_PASSWORD` | Yönetim oturumu için en az 12 karakterlik parola |
+| `ADMIN_PASSWORD` | Yönetim parolası; production'da Vercel Sensitive değişkeni olarak saklanır |
+| `ADMIN_PASSWORD_HASH` | İsteğe bağlı; ayarlandığında paroladan önce doğrulanan tuzlanmış `scrypt` özeti |
+| `ADMIN_SESSION_SECRET` | Paroladan bağımsız, en az 32 karakterlik rastgele oturum imza anahtarı |
 
 Gerçek değerleri repoya eklemeyin. `.env.example` yalnızca güvenli yer tutucular içerir.
 
