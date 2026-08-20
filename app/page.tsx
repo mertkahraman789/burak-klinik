@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useEffect, useState } from "react";
 import { 
   MapPin, ArrowRight, CalendarHeart, Phone, Clock, 
-  MessageCircle, Smile, Star, Quote, Send, ChevronDown, Check
+  Smile, Star, Quote, Send, ChevronDown, Check
 } from "lucide-react";
 
 type Review = {
@@ -99,30 +99,41 @@ export default function Home() {
       
 
       
-      <a aria-label="WhatsApp ile iletişime geç" href="https://wa.me/905524139013" target="_blank" rel="noopener noreferrer" className="fixed bottom-6 right-6 z-50 bg-[#25D366] text-white p-4 rounded-full shadow-2xl hover:scale-110 transition-transform flex items-center justify-center group">
-        <span className="absolute w-full h-full rounded-full bg-[#25D366] opacity-50 animate-ping"></span>
-        <MessageCircle size={28} className="relative z-10" />
+      <a
+        aria-label="WhatsApp üzerinden randevu ve bilgi alın"
+        href="https://wa.me/905524139013?text=Merhaba,%20web%20sitenizden%20ulaşıyorum.%20Randevu%20ve%20tedaviler%20hakkında%20bilgi%20almak%20istiyorum."
+        target="_blank"
+        rel="noopener noreferrer"
+        className="fixed bottom-5 right-5 z-50 flex h-14 items-center justify-center gap-2 rounded-full border border-white/80 bg-[#25D366] px-4 text-white shadow-[0_10px_30px_rgba(15,23,42,0.22)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#20bd5a] hover:shadow-[0_14px_34px_rgba(15,23,42,0.28)] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#25D366]/30 sm:bottom-6 sm:right-6 sm:px-5"
+      >
+        <WhatsAppIcon className="h-7 w-7 shrink-0" />
+        <span className="hidden text-sm font-bold sm:inline">WhatsApp</span>
       </a>
 
       <div className="relative z-10 flex flex-col min-h-screen">
         
         
-        <nav className="w-full max-w-7xl mx-auto p-6 flex justify-between items-center">
-          <div className="text-xl font-bold tracking-tight text-slate-800">
+        <nav aria-label="Ana menü" className="w-full max-w-7xl mx-auto px-6 py-5 flex justify-between items-center">
+          <a href="#" aria-label="Ana sayfaya dön" className="text-xl font-bold tracking-tight text-slate-800">
             Dt. Burak <span className="font-light text-teal-600">Bozkurt</span>
-          </div>
-          <div className="flex items-center gap-6">
+          </a>
+          <div className="flex items-center gap-4 lg:gap-7">
+            <div className="hidden lg:flex items-center gap-6 text-sm font-semibold text-slate-500">
+              <a href="#tedaviler" className="transition-colors hover:text-teal-700">Tedaviler</a>
+              <a href="#yorumlar" className="transition-colors hover:text-teal-700">Yorumlar</a>
+              <a href="#sss" className="transition-colors hover:text-teal-700">SSS</a>
+            </div>
             <a 
               href="https://www.google.com/maps/search/?api=1&query=Fatih+Sultan,+Yaprak+Sk.+No:1/A,+27700+Nizip/Gaziantep" 
               target="_blank" 
               rel="noopener noreferrer"
-              className="hidden md:flex items-center gap-2 text-sm text-slate-500 font-medium hover:text-teal-600 transition-colors cursor-pointer"
+              className="hidden xl:flex items-center gap-2 text-sm text-slate-500 font-medium hover:text-teal-600 transition-colors cursor-pointer"
             >
               <MapPin size={16} className="text-teal-500" /> Nizip, Gaziantep
             </a>
             <button 
               onClick={() => document.getElementById('iletisim')?.scrollIntoView({ behavior: 'smooth' })}
-              className="relative overflow-hidden group flex items-center gap-2 bg-slate-100 text-slate-800 px-6 py-2.5 rounded-full font-semibold text-sm transition-all duration-300 hover:shadow-lg hover:shadow-teal-500/30"
+              className="relative overflow-hidden group flex items-center gap-2 bg-slate-100 text-slate-800 px-5 sm:px-6 py-2.5 rounded-full font-semibold text-sm transition-all duration-300 hover:shadow-lg hover:shadow-teal-500/20 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-teal-500/20"
             >
               <span className="absolute inset-0 bg-teal-600 translate-y-full group-hover:translate-y-0 transition-transform duration-300 ease-in-out"></span>
               <span className="relative z-10 flex items-center gap-2 group-hover:text-white transition-colors duration-300">
@@ -174,8 +185,8 @@ export default function Home() {
               10+
             </div>
             <div className="text-left">
-              <p className="text-slate-900 font-bold leading-tight">Yıllık</p>
-              <p className="text-slate-500 text-sm font-medium">Tecrübe</p>
+              <p className="text-slate-900 font-bold leading-tight">Yıl mesleki</p>
+              <p className="text-slate-500 text-sm font-medium">deneyim</p>
             </div>
           </motion.div>
         </main>
@@ -211,12 +222,12 @@ export default function Home() {
         </section>
 
         
-        <section className="py-24 bg-slate-900 text-white px-6 border-t border-slate-800">
+        <section id="yorumlar" className="py-24 bg-slate-900 text-white px-6 border-t border-slate-800 scroll-mt-8">
           <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
             <div>
               <div className="flex items-center gap-3 mb-6">
                 <Star className="text-yellow-400 fill-yellow-400" size={24} />
-                <h3 className="text-3xl font-bold">Hastalarımız Ne Diyor?</h3>
+                <h3 className="text-3xl font-bold">Ziyaretçi Deneyimleri</h3>
               </div>
               <p className="text-slate-400 mb-12">Ziyaretçilerin kendi ifadeleriyle paylaştığı tedavi deneyimleri.</p>
               
@@ -331,11 +342,11 @@ export default function Home() {
         </section>
 
         
-        <section className="py-24 px-6 relative z-10 border-t border-slate-100 bg-[#FAFAFC]">
+        <section id="sss" className="py-24 px-6 relative z-10 border-t border-slate-100 bg-[#FAFAFC] scroll-mt-8">
           <div className="max-w-4xl mx-auto">
             <div className="text-center mb-16">
               <h2 className="text-3xl md:text-4xl font-bold text-slate-900 mb-4">Sıkça Sorulan Sorular</h2>
-              <p className="text-slate-600 font-medium">Tedavilerimiz hakkında aklınıza takılan tüm detaylar.</p>
+              <p className="text-slate-600 font-medium">Tedavi seçenekleriyle ilgili genel bilgilendirmeler.</p>
             </div>
 
             <div className="space-y-4">
@@ -459,5 +470,19 @@ function FaqItem({ question, answer }: { question: string; answer: string }) {
         )}
       </AnimatePresence>
     </div>
+  );
+}
+
+function WhatsAppIcon({ className }: { className?: string }) {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 24 24"
+      fill="currentColor"
+      className={className}
+      xmlns="http://www.w3.org/2000/svg"
+    >
+      <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479s1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.262.489 1.693.625.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884a9.82 9.82 0 0 1 7.021 2.91 9.825 9.825 0 0 1 2.9 7.016c-.002 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z" />
+    </svg>
   );
 }
