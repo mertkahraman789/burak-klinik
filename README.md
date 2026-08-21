@@ -65,6 +65,7 @@ Uygulama varsayılan olarak [http://localhost:3000](http://localhost:3000) adres
 | `ADMIN_PASSWORD` | Yönetim parolası; production'da Vercel Sensitive değişkeni olarak saklanır |
 | `ADMIN_PASSWORD_HASH` | İsteğe bağlı; ayarlandığında paroladan önce doğrulanan tuzlanmış `scrypt` özeti |
 | `ADMIN_SESSION_SECRET` | Paroladan bağımsız, en az 32 karakterlik rastgele oturum imza anahtarı |
+| `GOOGLE_SITE_VERIFICATION` | İsteğe bağlı Google Search Console site doğrulama kodu |
 
 Gerçek değerleri repoya eklemeyin. `.env.example` yalnızca güvenli yer tutucular içerir.
 

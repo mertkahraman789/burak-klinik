@@ -5,7 +5,7 @@ export default function robots(): MetadataRoute.Robots {
     rules: {
       userAgent: '*',
       allow: '/',
-      disallow: ['/api/', '/yonetim'],
+      disallow: ['/api/', '/yonetim', '/tesekkurler'],
     },
     sitemap: 'https://dtburakbozkurt.com.tr/sitemap.xml',
     host: 'https://dtburakbozkurt.com.tr',

@@ -116,7 +116,9 @@ export default function AdminPanel() {
             <ShieldCheck size={32} />
             <h1 className="text-2xl font-bold text-white">Yönetim Girişi</h1>
           </div>
+          <label htmlFor="admin-password" className="sr-only">Yönetim parolası</label>
           <input 
+            id="admin-password"
             type="password"
             name="password"
             autoComplete="current-password"
