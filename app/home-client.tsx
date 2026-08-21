@@ -131,6 +131,7 @@ export default function Home() {
             </a>
             <div className="flex items-center gap-4 lg:gap-7">
               <div className="hidden lg:flex items-center gap-6 text-sm font-semibold text-slate-500">
+                <a href="#hekim" className="transition-colors hover:text-teal-700">Hekim</a>
                 <a href="#tedaviler" className="transition-colors hover:text-teal-700">Tedaviler</a>
                 <a href="#yorumlar" className="transition-colors hover:text-teal-700">Yorumlar</a>
                 <a href="#sss" className="transition-colors hover:text-teal-700">SSS</a>
@@ -156,6 +157,7 @@ export default function Home() {
             </div>
           </div>
           <div className="mx-auto flex max-w-7xl items-center gap-6 overflow-x-auto px-6 pb-3 text-sm font-semibold text-slate-600 lg:hidden">
+            <a href="#hekim" className="whitespace-nowrap hover:text-teal-700">Hekim</a>
             <a href="#tedaviler" className="whitespace-nowrap hover:text-teal-700">Tedaviler</a>
             <a href="#yorumlar" className="whitespace-nowrap hover:text-teal-700">Yorumlar</a>
             <a href="#sss" className="whitespace-nowrap hover:text-teal-700">SSS</a>
@@ -167,11 +169,11 @@ export default function Home() {
           <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, ease: "easeOut" }} className="text-center max-w-3xl">
             <span className="inline-block py-1.5 px-4 rounded-full bg-teal-50 text-teal-700 text-xs font-bold tracking-widest mb-6 border border-teal-100">NİZİP&apos;TE MODERN DİŞ TEDAVİSİ</span>
             <h1 className="text-4xl md:text-6xl font-bold text-slate-900 leading-[1.15] mb-6">
-              Nizip diş kliniğinde <span className="text-teal-600 font-serif italic font-medium">ağız ve diş sağlığı</span>
+              Nizip Diş Hekimi <span className="text-teal-600 font-serif italic font-medium">Dt. Burak Bozkurt</span>
             </h1>
           </motion.div>
           <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.15, ease: "easeOut" }} className="text-center">
-            <p className="text-base md:text-lg text-slate-600 font-medium mb-10 max-w-xl mx-auto leading-relaxed">Dt. Burak Bozkurt ile muayene bulgularına dayalı, anlaşılır biçimde açıklanan ve kişiye özel planlanan ağız-diş sağlığı hizmetleri.</p>
+            <p className="text-base md:text-lg text-slate-600 font-medium mb-10 max-w-2xl mx-auto leading-relaxed">Nizip diş kliniğinde muayene bulgularına dayalı, anlaşılır biçimde açıklanan ve kişiye özel planlanan ağız-diş sağlığı hizmetleri.</p>
           </motion.div>
           
           <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.3 }} className="flex flex-col sm:flex-row gap-4 w-full sm:w-auto">
@@ -209,6 +211,19 @@ export default function Home() {
           </motion.div>
         </main>
 
+        <section id="hekim" className="scroll-mt-28 border-t border-slate-200 bg-white/75 px-6 py-16 backdrop-blur-sm">
+          <div className="mx-auto grid max-w-7xl gap-8 rounded-3xl border border-teal-100 bg-white p-8 shadow-sm md:grid-cols-[1fr_auto] md:items-center md:p-10">
+            <div>
+              <p className="text-xs font-bold tracking-[0.2em] text-teal-700">NİZİP DİŞ HEKİMİ</p>
+              <h2 className="mt-3 text-3xl font-bold tracking-tight text-slate-900">Dt. Burak Bozkurt ile kişiye özel planlama</h2>
+              <p className="mt-4 max-w-3xl leading-7 text-slate-600">On yılı aşan mesleki deneyim; şikâyetin dikkatle dinlenmesi, ağız ve dişlerin birlikte değerlendirilmesi, seçeneklerin anlaşılır biçimde açıklanması ve koruyucu yaklaşımlara öncelik verilmesiyle birleşir.</p>
+            </div>
+            <Link href="/dt-burak-bozkurt" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-teal-200 bg-teal-50 px-6 py-3 font-bold text-teal-900 transition-all hover:border-teal-400 hover:bg-teal-100 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-teal-500/20">
+              Hekim Hakkında <ArrowRight size={18} aria-hidden="true" />
+            </Link>
+          </div>
+        </section>
+
         
         <section id="tedaviler" className="py-24 px-6 scroll-mt-28 border-t border-slate-200">
           <div className="max-w-7xl mx-auto">
@@ -218,22 +233,22 @@ export default function Home() {
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
               <motion.div whileInView={{ opacity: 1, y: 0 }} initial={{ opacity: 0, y: 20 }} viewport={{ once: true }} className="p-8 rounded-2xl bg-white/90 backdrop-blur-sm border border-slate-100 shadow-sm hover:shadow-xl hover:border-teal-200 transition-all group">
-                <h3 className="text-xl font-bold text-slate-900 mb-3">İmplant Tedavisi</h3><p className="text-slate-500 text-sm leading-relaxed">Eksik dişlerin fonksiyon ve görünümünü desteklemek amacıyla, kemik yapısı ve genel sağlık durumu değerlendirilerek planlanabilen bir tedavi seçeneğidir.</p>
+                <h3 className="text-xl font-bold text-slate-900 mb-3"><Link href="/tedaviler/implant-tedavisi-nizip" className="hover:text-teal-700">İmplant Tedavisi</Link></h3><p className="text-slate-500 text-sm leading-relaxed">Eksik dişlerin fonksiyon ve görünümünü desteklemek amacıyla, kemik yapısı ve genel sağlık durumu değerlendirilerek planlanabilen bir tedavi seçeneğidir.</p><Link href="/tedaviler/implant-tedavisi-nizip" className="mt-5 inline-flex items-center gap-2 text-sm font-bold text-teal-700">Detaylı bilgi <ArrowRight size={16} aria-hidden="true" /></Link>
               </motion.div>
               <motion.div whileInView={{ opacity: 1, y: 0 }} initial={{ opacity: 0, y: 20 }} viewport={{ once: true }} transition={{ delay: 0.1 }} className="p-8 rounded-2xl bg-white/90 backdrop-blur-sm border border-slate-100 shadow-sm hover:shadow-xl hover:border-teal-200 transition-all group">
-                <h3 className="text-xl font-bold text-slate-900 mb-3">Gülüş Tasarımı</h3><p className="text-slate-500 text-sm leading-relaxed">Dişlerin formu, rengi, diş eti görünümü ve yüz oranları birlikte değerlendirilerek kişiye özel bir plan hazırlanır.</p>
+                <h3 className="text-xl font-bold text-slate-900 mb-3"><Link href="/tedaviler/gulus-tasarimi-nizip" className="hover:text-teal-700">Gülüş Tasarımı</Link></h3><p className="text-slate-500 text-sm leading-relaxed">Dişlerin formu, rengi, diş eti görünümü ve yüz oranları birlikte değerlendirilerek kişiye özel bir plan hazırlanır.</p><Link href="/tedaviler/gulus-tasarimi-nizip" className="mt-5 inline-flex items-center gap-2 text-sm font-bold text-teal-700">Detaylı bilgi <ArrowRight size={16} aria-hidden="true" /></Link>
               </motion.div>
               <motion.div whileInView={{ opacity: 1, y: 0 }} initial={{ opacity: 0, y: 20 }} viewport={{ once: true }} transition={{ delay: 0.2 }} className="p-8 rounded-2xl bg-white/90 backdrop-blur-sm border border-slate-100 shadow-sm hover:shadow-xl hover:border-teal-200 transition-all group">
-                <h3 className="text-xl font-bold text-slate-900 mb-3">Zirkonyum Kaplama</h3><p className="text-slate-500 text-sm leading-relaxed">Diş dokusu, kapanış ve estetik beklentiler değerlendirilerek kullanılabilen metal içermeyen kaplama seçeneklerinden biridir.</p>
+                <h3 className="text-xl font-bold text-slate-900 mb-3"><Link href="/tedaviler/zirkonyum-kaplama-nizip" className="hover:text-teal-700">Zirkonyum Kaplama</Link></h3><p className="text-slate-500 text-sm leading-relaxed">Diş dokusu, kapanış ve estetik beklentiler değerlendirilerek kullanılabilen metal içermeyen kaplama seçeneklerinden biridir.</p><Link href="/tedaviler/zirkonyum-kaplama-nizip" className="mt-5 inline-flex items-center gap-2 text-sm font-bold text-teal-700">Detaylı bilgi <ArrowRight size={16} aria-hidden="true" /></Link>
               </motion.div>
               <motion.div whileInView={{ opacity: 1, y: 0 }} initial={{ opacity: 0, y: 20 }} viewport={{ once: true }} transition={{ delay: 0.3 }} className="p-8 rounded-2xl bg-white/90 backdrop-blur-sm border border-slate-100 shadow-sm hover:shadow-xl hover:border-teal-200 transition-all group">
-                <h3 className="text-xl font-bold text-slate-900 mb-3">Diş Beyazlatma</h3><p className="text-slate-500 text-sm leading-relaxed">Diş ve diş eti sağlığı kontrol edildikten sonra, renklenmenin türüne göre hekim gözetiminde planlanan estetik bir işlemdir.</p>
+                <h3 className="text-xl font-bold text-slate-900 mb-3"><Link href="/tedaviler/dis-beyazlatma-nizip" className="hover:text-teal-700">Diş Beyazlatma</Link></h3><p className="text-slate-500 text-sm leading-relaxed">Diş ve diş eti sağlığı kontrol edildikten sonra, renklenmenin türüne göre hekim gözetiminde planlanan estetik bir işlemdir.</p><Link href="/tedaviler/dis-beyazlatma-nizip" className="mt-5 inline-flex items-center gap-2 text-sm font-bold text-teal-700">Detaylı bilgi <ArrowRight size={16} aria-hidden="true" /></Link>
               </motion.div>
               <motion.div whileInView={{ opacity: 1, y: 0 }} initial={{ opacity: 0, y: 20 }} viewport={{ once: true }} transition={{ delay: 0.4 }} className="p-8 rounded-2xl bg-white/90 backdrop-blur-sm border border-slate-100 shadow-sm hover:shadow-xl hover:border-teal-200 transition-all group">
-                <h3 className="text-xl font-bold text-slate-900 mb-3">Kanal Tedavisi</h3><p className="text-slate-500 text-sm leading-relaxed">Dişin iç dokusunun etkilendiği durumlarda enfekte dokunun uzaklaştırılması ve dişin ağızda tutulmasının desteklenmesi amaçlanır.</p>
+                <h3 className="text-xl font-bold text-slate-900 mb-3"><Link href="/tedaviler/kanal-tedavisi-nizip" className="hover:text-teal-700">Kanal Tedavisi</Link></h3><p className="text-slate-500 text-sm leading-relaxed">Dişin iç dokusunun etkilendiği durumlarda enfekte dokunun uzaklaştırılması ve dişin ağızda tutulmasının desteklenmesi amaçlanır.</p><Link href="/tedaviler/kanal-tedavisi-nizip" className="mt-5 inline-flex items-center gap-2 text-sm font-bold text-teal-700">Detaylı bilgi <ArrowRight size={16} aria-hidden="true" /></Link>
               </motion.div>
               <motion.div whileInView={{ opacity: 1, y: 0 }} initial={{ opacity: 0, y: 20 }} viewport={{ once: true }} transition={{ delay: 0.5 }} className="p-8 rounded-2xl bg-white/90 backdrop-blur-sm border border-slate-100 shadow-sm hover:shadow-xl hover:border-teal-200 transition-all group">
-                <h3 className="text-xl font-bold text-slate-900 mb-3">Yaprak Porselen</h3><p className="text-slate-500 text-sm leading-relaxed">Uygun vakalarda dişlerin ön yüzeyine uygulanan ince porselen restorasyonlarla biçim ve renk düzenlemesi planlanabilir.</p>
+                <h3 className="text-xl font-bold text-slate-900 mb-3"><Link href="/tedaviler/yaprak-porselen-nizip" className="hover:text-teal-700">Yaprak Porselen</Link></h3><p className="text-slate-500 text-sm leading-relaxed">Uygun vakalarda dişlerin ön yüzeyine uygulanan ince porselen restorasyonlarla biçim ve renk düzenlemesi planlanabilir.</p><Link href="/tedaviler/yaprak-porselen-nizip" className="mt-5 inline-flex items-center gap-2 text-sm font-bold text-teal-700">Detaylı bilgi <ArrowRight size={16} aria-hidden="true" /></Link>
               </motion.div>
             </div>
           </div>
@@ -467,6 +482,7 @@ export default function Home() {
               <p className="mt-3 max-w-2xl">Bu sitedeki içerikler genel bilgilendirme amaçlıdır; muayene, tanı veya kişisel tedavi önerisinin yerine geçmez. Tedavi sonuçları kişiden kişiye değişebilir.</p>
             </div>
             <nav aria-label="Alt menü" className="flex flex-wrap gap-x-5 gap-y-3 font-semibold text-slate-600 md:justify-end">
+              <Link href="/dt-burak-bozkurt" className="hover:text-teal-700">Hekim</Link>
               <a href="#tedaviler" className="hover:text-teal-700">Tedaviler</a>
               <a href="#sss" className="hover:text-teal-700">SSS</a>
               <a href="#iletisim" className="hover:text-teal-700">İletişim</a>

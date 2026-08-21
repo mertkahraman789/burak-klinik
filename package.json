@@ -8,6 +8,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "test:seo": "node scripts/seo-smoke.mjs",
     "test:security": "node scripts/security-smoke.mjs"
   },
   "dependencies": {

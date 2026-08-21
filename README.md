@@ -11,7 +11,8 @@ Dt. Burak Bozkurt'un Nizip'teki kliniği için geliştirilen; yerel SEO, hasta g
 - Mobil, tablet ve masaüstü uyumlu modern arayüz
 - Nizip odaklı teknik ve yerel SEO altyapısı
 - Otomatik `robots.txt`, XML sitemap ve canonical URL üretimi
-- Schema.org `Dentist` yapılandırılmış verisi
+- Schema.org `Dentist`, `Person`, `MedicalWebPage`, `Service`, `FAQPage` ve breadcrumb yapılandırılmış verileri
+- Özgün canonical, meta ve iç bağlantılara sahip Nizip odaklı tedavi sayfaları
 - Onay akışına sahip hasta geri bildirim sistemi
 - HttpOnly çerez tabanlı yönetim oturumu
 - Giriş ve yorum gönderimlerinde oran sınırlaması
@@ -78,6 +79,7 @@ Gerçek değerleri repoya eklemeyin. `.env.example` yalnızca güvenli yer tutuc
 | `pnpm build` | Optimize production build üretir |
 | `pnpm start` | Production build'i yerel olarak çalıştırır |
 | `pnpm test:security` | CSP, origin/CSRF, gövde sınırı ve yönetim oturumu smoke testlerini çalıştırır |
+| `pnpm test:seo` | Canonical, başlık, açıklama, H1, JSON-LD, sitemap, robots ve host yönlendirmelerini doğrular |
 | `pnpm audit --prod` | Üretim bağımlılıklarını güvenlik açıklarına karşı tarar |
 
 ## SEO
@@ -89,7 +91,9 @@ Uygulama aşağıdaki dosyaları ve meta verileri otomatik üretir:
 - `/manifest.webmanifest`
 - Canonical URL
 - Open Graph ve Twitter kartları
-- Yerel işletme/Dentist JSON-LD verisi
+- Yerel işletme, hekim, hizmet, tıbbi içerik, SSS ve breadcrumb JSON-LD verileri
+- İmplant, kanal tedavisi, zirkonyum, beyazlatma, gülüş tasarımı ve yaprak porselen için ayrı içerik sayfaları
+- `www` alan adından tek canonical alan adına kalıcı yönlendirme
 
 Production deploy sonrasında sitemap adresi Google Search Console üzerinden gönderilmelidir.
 

@@ -8,6 +8,6 @@ export default function robots(): MetadataRoute.Robots {
       disallow: ['/api/', '/yonetim', '/tesekkurler'],
     },
     sitemap: 'https://dtburakbozkurt.com.tr/sitemap.xml',
-    host: 'https://dtburakbozkurt.com.tr',
+    host: 'dtburakbozkurt.com.tr',
   };
 }

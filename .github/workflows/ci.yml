@@ -46,3 +46,6 @@ jobs:
 
       - name: Security regression tests
         run: pnpm test:security
+
+      - name: SEO regression tests
+        run: pnpm test:seo
