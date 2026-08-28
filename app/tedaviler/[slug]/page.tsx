@@ -152,7 +152,7 @@ export default async function TreatmentPage({ params }: PageProps) {
           </Link>
           <a
             href="tel:+905524139013"
-            className="inline-flex min-h-11 items-center gap-2 rounded-full bg-slate-900 px-5 py-2.5 text-sm font-bold text-white transition-colors hover:bg-teal-700 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-teal-500/20"
+            className="inline-flex min-h-11 items-center gap-2 rounded-md bg-slate-900 px-5 py-2.5 text-sm font-bold text-white transition-colors hover:bg-teal-700 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-teal-500/20"
           >
             <Phone size={16} aria-hidden="true" /> Randevu ve Bilgi
           </a>
@@ -160,7 +160,7 @@ export default async function TreatmentPage({ params }: PageProps) {
       </header>
 
       <main>
-        <section className="border-b border-teal-100 bg-[radial-gradient(circle_at_top_left,rgba(20,184,166,0.14),transparent_38%),linear-gradient(180deg,#ffffff,#f0fdfa)] px-6 py-14 sm:py-20">
+        <section className="border-b border-slate-200 bg-white px-6 py-14 sm:py-20">
           <div className="mx-auto max-w-5xl">
             <nav aria-label="Sayfa yolu" className="flex flex-wrap items-center gap-2 text-sm text-slate-500">
               <Link href="/" className="font-semibold hover:text-teal-700">Ana Sayfa</Link>
@@ -176,11 +176,11 @@ export default async function TreatmentPage({ params }: PageProps) {
             </h1>
             <p className="mt-6 max-w-3xl text-lg leading-8 text-slate-600">{treatment.introduction}</p>
 
-            <div className="mt-8 flex flex-wrap gap-3 text-sm font-semibold text-slate-600">
-              <Link href="/dt-burak-bozkurt" className="rounded-full border border-teal-200 bg-white px-4 py-2 text-teal-800 hover:border-teal-400">
+            <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-slate-200 pt-5 text-sm font-semibold text-slate-600">
+              <Link href="/dt-burak-bozkurt" className="border-b border-teal-600 pb-0.5 text-teal-800 hover:text-teal-950">
                 Hazırlayan ve gözden geçiren: Dt. Burak Bozkurt
               </Link>
-              <span className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-2">
+              <span className="inline-flex items-center gap-2">
                 <Clock3 size={15} aria-hidden="true" /> Güncelleme: 22 Ağustos 2026
               </span>
             </div>
@@ -199,7 +199,7 @@ export default async function TreatmentPage({ params }: PageProps) {
                 </section>
               ))}
 
-              <section className="rounded-3xl border border-teal-100 bg-teal-50/70 p-7 sm:p-9">
+              <section className="border-y border-teal-200 py-7 sm:py-9">
                 <h2 className="text-2xl font-bold text-slate-900">Kimler için değerlendirilebilir?</h2>
                 <ul className="mt-6 grid gap-4 sm:grid-cols-2">
                   {treatment.suitability.map((item) => (
@@ -213,11 +213,11 @@ export default async function TreatmentPage({ params }: PageProps) {
 
               <section>
                 <h2 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">Klinikte süreç nasıl ilerler?</h2>
-                <ol className="mt-7 space-y-5">
+                <ol className="mt-7 border-t border-slate-300">
                   {treatment.process.map((step, index) => (
-                    <li key={step} className="flex gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-slate-900 font-bold text-white">{index + 1}</span>
-                      <span className="pt-1 font-medium leading-7 text-slate-700">{step}</span>
+                    <li key={step} className="flex gap-5 border-b border-slate-300 py-5">
+                      <span className="pt-1 text-sm font-bold text-teal-700">0{index + 1}</span>
+                      <span className="font-medium leading-7 text-slate-700">{step}</span>
                     </li>
                   ))}
                 </ol>
@@ -225,9 +225,9 @@ export default async function TreatmentPage({ params }: PageProps) {
 
               <section id="sikca-sorulan-sorular" className="scroll-mt-24">
                 <h2 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">Sıkça sorulan sorular</h2>
-                <div className="mt-7 space-y-4">
+                <div className="mt-7 border-t border-slate-300">
                   {treatment.faqs.map((faq) => (
-                    <div key={faq.question} className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+                    <div key={faq.question} className="border-b border-slate-300 py-6">
                       <h3 className="text-lg font-bold text-slate-900">{faq.question}</h3>
                       <p className="mt-3 leading-7 text-slate-600">{faq.answer}</p>
                     </div>
@@ -235,7 +235,7 @@ export default async function TreatmentPage({ params }: PageProps) {
                 </div>
               </section>
 
-              <aside className="rounded-3xl border border-amber-200 bg-amber-50 p-6 text-sm leading-7 text-amber-950">
+              <aside className="rounded-md border border-amber-200 bg-amber-50 p-6 text-sm leading-7 text-amber-950">
                 <div className="flex items-start gap-3">
                   <ShieldCheck className="mt-1 shrink-0" size={20} aria-hidden="true" />
                   <p>
@@ -247,7 +247,7 @@ export default async function TreatmentPage({ params }: PageProps) {
           </article>
 
           <aside className="space-y-6 lg:sticky lg:top-6 lg:self-start">
-            <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+            <div className="border-t-2 border-teal-700 pt-6">
               <p className="text-xs font-bold tracking-[0.16em] text-teal-700">NİZİP DİŞ KLİNİĞİ</p>
               <h2 className="mt-3 text-xl font-bold text-slate-900">Muayene randevusu oluşturun</h2>
               <p className="mt-3 text-sm leading-6 text-slate-600">Kişisel uygunluk, seçenekler ve tedavi süresi muayene sonrasında değerlendirilir.</p>
@@ -255,11 +255,11 @@ export default async function TreatmentPage({ params }: PageProps) {
                 href="https://wa.me/905524139013?text=Merhaba,%20web%20sitenizdeki%20tedavi%20bilgilendirmesini%20okudum.%20Muayene%20randevusu%20oluşturmak%20istiyorum."
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-6 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-teal-700 px-5 py-3 font-bold text-white transition-colors hover:bg-teal-800 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-teal-500/25"
+                className="mt-6 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-md bg-teal-700 px-5 py-3 font-bold text-white transition-colors hover:bg-teal-800 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-teal-500/25"
               >
                 <CalendarHeart size={18} aria-hidden="true" /> WhatsApp ile Randevu
               </a>
-              <a href="tel:+905524139013" className="mt-3 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border border-slate-200 px-5 py-3 font-bold text-slate-800 hover:border-teal-300 hover:text-teal-800">
+              <a href="tel:+905524139013" className="mt-3 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-md border border-slate-300 px-5 py-3 font-bold text-slate-800 hover:border-teal-400 hover:text-teal-800">
                 <Phone size={18} aria-hidden="true" /> 0552 413 90 13
               </a>
               <div className="mt-6 border-t border-slate-100 pt-5 text-sm leading-6 text-slate-600">
@@ -267,11 +267,11 @@ export default async function TreatmentPage({ params }: PageProps) {
               </div>
             </div>
 
-            <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+            <div className="border-t border-slate-300 pt-6">
               <h2 className="font-bold text-slate-900">Diğer tedavi bilgileri</h2>
               <nav aria-label="İlgili tedaviler" className="mt-4 space-y-2">
                 {relatedTreatments.map((item) => (
-                  <Link key={item.slug} href={`/tedaviler/${item.slug}`} className="flex min-h-11 items-center justify-between gap-3 rounded-xl px-3 py-2 font-semibold text-slate-600 hover:bg-teal-50 hover:text-teal-800">
+                  <Link key={item.slug} href={`/tedaviler/${item.slug}`} className="flex min-h-11 items-center justify-between gap-3 border-b border-slate-200 py-2 font-semibold text-slate-600 hover:text-teal-800">
                     {item.name}<ArrowRight size={16} aria-hidden="true" />
                   </Link>
                 ))}

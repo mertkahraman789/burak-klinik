@@ -1,5 +1,5 @@
 import { headers } from "next/headers";
-import Home from "./home-client";
+import Home from "./home-redesign";
 import { FAQ_ITEMS, SITE_URL } from "@/lib/site-content";
 
 export default async function HomePage() {

@@ -34,10 +34,8 @@ export default function PrivacyPage() {
           <span aria-current="page">Gizlilik ve KVKK</span>
         </nav>
 
-        <header className="rounded-3xl border border-teal-100 bg-white p-7 shadow-sm sm:p-10">
-          <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-2xl bg-teal-50 text-teal-700">
-            <ShieldCheck aria-hidden="true" />
-          </div>
+        <header className="border-y border-slate-300 py-8 sm:py-10">
+          <ShieldCheck className="mb-5 text-teal-700" aria-hidden="true" />
           <p className="text-xs font-bold tracking-[0.2em] text-teal-700">KİŞİSEL VERİ BİLGİLENDİRMESİ</p>
           <h1 className="mt-3 text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">Gizlilik ve KVKK Aydınlatma Metni</h1>
           <p className="mt-5 max-w-3xl leading-relaxed text-slate-600">Bu metin, internet sitesindeki ziyaretçi yorumu özelliği ve sitenin güvenli çalışması kapsamında işlenebilen kişisel veriler hakkında bilgi vermek amacıyla hazırlanmıştır.</p>
@@ -79,13 +77,13 @@ export default function PrivacyPage() {
 
           <PolicySection title="8. Başvuru ve iletişim">
             <p>Kişisel verilerinize ilişkin taleplerinizi kimliğinizi doğrulayacak bilgilerle birlikte kliniğe şahsen veya mevzuatta öngörülen diğer yöntemlerle iletebilirsiniz. Telefon üzerinden ön bilgi almak için aşağıdaki iletişim kanalını kullanabilirsiniz.</p>
-            <a href="tel:+905524139013" className="mt-5 inline-flex min-h-12 items-center gap-2 rounded-xl bg-slate-900 px-5 py-3 font-semibold text-white transition-colors hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-teal-500/25">
+            <a href="tel:+905524139013" className="mt-5 inline-flex min-h-12 items-center gap-2 rounded-md bg-slate-900 px-5 py-3 font-semibold text-white transition-colors hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-teal-500/25">
               <Phone size={18} aria-hidden="true" /> +90 552 413 90 13
             </a>
           </PolicySection>
         </div>
 
-        <Link href="/" className="mt-10 inline-flex min-h-12 items-center gap-2 rounded-xl border border-slate-200 bg-white px-5 py-3 font-semibold text-slate-700 shadow-sm hover:border-teal-200 hover:text-teal-700">
+        <Link href="/" className="mt-10 inline-flex min-h-12 items-center gap-2 border-b border-teal-700 px-1 py-3 font-semibold text-slate-700 hover:text-teal-700">
           <ArrowLeft size={18} aria-hidden="true" /> Ana sayfaya dön
         </Link>
       </div>
@@ -95,7 +93,7 @@ export default function PrivacyPage() {
 
 function PolicySection({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="rounded-3xl border border-slate-200 bg-white p-7 shadow-sm sm:p-8">
+    <section className="border-b border-slate-300 py-7 sm:py-8">
       <h2 className="text-xl font-bold text-slate-900">{title}</h2>
       <div className="mt-4 space-y-4 leading-relaxed text-slate-600">{children}</div>
     </section>

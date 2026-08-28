@@ -100,14 +100,14 @@ export default async function DentistProfilePage() {
           <Link href="/" className="text-lg font-bold tracking-tight text-slate-900">
             Dt. Burak <span className="font-light text-teal-600">Bozkurt</span>
           </Link>
-          <a href="tel:+905524139013" className="inline-flex min-h-11 items-center gap-2 rounded-full bg-slate-900 px-5 py-2.5 text-sm font-bold text-white hover:bg-teal-700">
+          <a href="tel:+905524139013" className="inline-flex min-h-11 items-center gap-2 rounded-md bg-slate-900 px-5 py-2.5 text-sm font-bold text-white hover:bg-teal-700">
             <Phone size={16} aria-hidden="true" /> Randevu ve Bilgi
           </a>
         </div>
       </header>
 
       <main>
-        <section className="border-b border-teal-100 bg-[radial-gradient(circle_at_top_left,rgba(20,184,166,0.14),transparent_38%),linear-gradient(180deg,#ffffff,#f0fdfa)] px-6 py-14 sm:py-20">
+        <section className="border-b border-slate-200 bg-white px-6 py-14 sm:py-20">
           <div className="mx-auto max-w-5xl">
             <nav aria-label="Sayfa yolu" className="flex items-center gap-2 text-sm text-slate-500">
               <Link href="/" className="font-semibold hover:text-teal-700">Ana Sayfa</Link>
@@ -133,7 +133,7 @@ export default async function DentistProfilePage() {
                 </div>
               </section>
 
-              <section className="rounded-3xl border border-teal-100 bg-teal-50/70 p-7 sm:p-9">
+              <section className="border-y border-teal-200 py-7 sm:py-9">
                 <h2 className="text-2xl font-bold text-slate-900">Muayenede önem verilen noktalar</h2>
                 <ul className="mt-6 grid gap-4 sm:grid-cols-2">
                   {[
@@ -155,9 +155,9 @@ export default async function DentistProfilePage() {
               <section>
                 <h2 className="text-3xl font-bold tracking-tight text-slate-900">Ağız ve diş sağlığı hizmetleri</h2>
                 <p className="mt-4 max-w-3xl leading-8 text-slate-600">Aşağıdaki sayfalar tedaviler hakkında genel bilgi verir. Uygunluk ve kişisel tedavi planı için klinik muayene gerekir.</p>
-                <div className="mt-7 grid gap-4 sm:grid-cols-2">
+                <div className="mt-7 grid border-t border-slate-300 sm:grid-cols-2 sm:gap-x-10">
                   {TREATMENTS.map((treatment) => (
-                    <Link key={treatment.slug} href={`/tedaviler/${treatment.slug}`} className="group flex min-h-20 items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-5 font-bold text-slate-800 shadow-sm transition-all hover:-translate-y-0.5 hover:border-teal-300 hover:shadow-md">
+                    <Link key={treatment.slug} href={`/tedaviler/${treatment.slug}`} className="group flex min-h-20 items-center justify-between gap-4 border-b border-slate-300 py-5 font-bold text-slate-800 hover:text-teal-800">
                       {treatment.name}
                       <ArrowRight className="text-teal-600 transition-transform group-hover:translate-x-1" size={18} aria-hidden="true" />
                     </Link>
@@ -165,7 +165,7 @@ export default async function DentistProfilePage() {
                 </div>
               </section>
 
-              <aside className="rounded-3xl border border-slate-200 bg-white p-7 leading-7 text-slate-600 shadow-sm">
+              <aside className="border-y border-slate-300 py-7 leading-7 text-slate-600">
                 <div className="flex items-start gap-4">
                   <Stethoscope className="mt-1 shrink-0 text-teal-700" aria-hidden="true" />
                   <p><strong className="text-slate-900">Tıbbi içerik ilkesi:</strong> Sitedeki tedavi metinleri genel bilgilendirme amacıyla Dt. Burak Bozkurt adına hazırlanmış ve hekim yaklaşımıyla gözden geçirilmiştir. İçerikler tanı veya kişisel tedavi önerisi değildir.</p>
@@ -174,14 +174,14 @@ export default async function DentistProfilePage() {
             </article>
 
             <aside className="lg:sticky lg:top-6 lg:self-start">
-              <div className="rounded-3xl border border-slate-200 bg-white p-7 shadow-sm">
+              <div className="border-t-2 border-teal-700 pt-7">
                 <p className="text-xs font-bold tracking-[0.16em] text-teal-700">KLİNİK İLETİŞİM</p>
                 <h2 className="mt-3 text-xl font-bold text-slate-900">Nizip’te muayene randevusu</h2>
                 <div className="mt-6 space-y-4 text-sm leading-6 text-slate-600">
                   <p className="flex items-start gap-3"><MapPin className="mt-1 shrink-0 text-teal-700" size={18} aria-hidden="true" /> Fatih Sultan Mah., Yaprak Sk. No:1/A, 27700 Nizip/Gaziantep</p>
                   <p className="flex items-center gap-3"><Phone className="shrink-0 text-teal-700" size={18} aria-hidden="true" /> +90 552 413 90 13</p>
                 </div>
-                <a href="https://wa.me/905524139013?text=Merhaba,%20muayene%20randevusu%20oluşturmak%20istiyorum." target="_blank" rel="noopener noreferrer" className="mt-7 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-teal-700 px-5 py-3 font-bold text-white hover:bg-teal-800">
+                <a href="https://wa.me/905524139013?text=Merhaba,%20muayene%20randevusu%20oluşturmak%20istiyorum." target="_blank" rel="noopener noreferrer" className="mt-7 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-md bg-teal-700 px-5 py-3 font-bold text-white hover:bg-teal-800">
                   <CalendarHeart size={18} aria-hidden="true" /> WhatsApp ile Randevu
                 </a>
               </div>
